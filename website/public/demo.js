@@ -111,9 +111,9 @@
 
   // ---------- Install buttons: copy the one-liner and go to it ----------
   // The link itself points at #install, so without JavaScript it still scrolls to the command.
-  const installCmd = document.querySelector("#install-cmd");
-  const installLine = installCmd && installCmd.closest(".copy-line");
-  const installCopy = installLine && installLine.querySelector(".copy");
+  const installLine = document.querySelector("#install .ft-cmd");
+  const installCmd = installLine && installLine.querySelector("code");
+  const installCopy = installLine && installLine.querySelector(".ft-copy-btn");
   document.querySelectorAll("[data-install]").forEach((link) => {
     link.addEventListener("click", async (e) => {
       if (!installLine || e.metaKey || e.ctrlKey || e.shiftKey) return;

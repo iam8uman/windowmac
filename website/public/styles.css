@@ -824,7 +824,7 @@ main > section:not(.hero) {
 }
 .copy:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .copy.done { background: #1FB574; }
-.copy-line.flash { animation: cmd-flash 1.6s var(--ease); }
+.copy-line.flash, .ft-cmd.flash { animation: cmd-flash 1.6s var(--ease); }
 @keyframes cmd-flash {
   0%, 100% { box-shadow: 0 0 0 0 rgba(105, 227, 168, 0); }
   20% { border-color: #69E3A8; box-shadow: 0 0 0 6px rgba(105, 227, 168, .28); }
