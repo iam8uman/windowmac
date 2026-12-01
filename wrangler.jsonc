@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "windowmac",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "main": "./worker.js",
+  // Static Astro site. Build: cd website && pnpm install && npm run build
+  "assets": {
+    "binding": "ASSETS",
+    // Worker runs first so the apex host redirects on every path, then hands off to assets.
+    "run_worker_first": true,
+    "directory": "./website/dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "www.windowmac.app", "custom_domain": true },
+    { "pattern": "windowmac.app", "custom_domain": true }
+  ]
+}
