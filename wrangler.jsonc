@@ -15,6 +15,7 @@
   },
   "routes": [
     { "pattern": "www.windowmac.app", "custom_domain": true },
-    { "pattern": "windowmac.app", "custom_domain": true }
+    { "pattern": "windowmac.app", "custom_domain": true },
+    { "pattern": "windowmac.sumansharma.info.np", "custom_domain": true }
   ]
 }
