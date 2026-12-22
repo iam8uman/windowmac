@@ -1,7 +1,7 @@
 ---
 title: "Magnet vs Rectangle (and the Free App That Beats Both)"
 slug: magnet-vs-rectangle
-description: "Magnet and Rectangle both snap Mac windows by dragging to the edges. Here is how they differ on price, macOS support and automation, and why Windowmac, free and open source, beats both."
+description: "Magnet and Rectangle both snap Mac windows by dragging to the edges. Here is how they differ on price, macOS support and automation, and why Windowmac, open source with a 7-day free trial, beats both."
 publishedAt: 2026-11-17
 type: comparison
 tags:
@@ -10,7 +10,7 @@ primaryApp: windowmac
 feature: quiz/which-mac-window-manager
 faq:
   - question: "Is Rectangle better than Magnet?"
-    answer: "Rectangle does more for free: it is open source and has more keyboard actions and URL automation, while Magnet adds App Store purchase and iCloud sync. If you want more than either, Windowmac is free, open source, supports macOS 13 and snaps with a flick instead of a drag to the edge."
+    answer: "Rectangle does more for free: it is open source and has more keyboard actions and URL automation, while Magnet adds App Store purchase and iCloud sync. If you want more than either, Windowmac is open source with a 7-day free trial, supports macOS 13 and snaps with a flick instead of a drag to the edge."
   - question: "Is Magnet a one-time purchase?"
     answer: "Yes. Its Mac App Store listing describes a perpetual licence with no subscription and no in-app purchases. It costs $4.99 on the US store."
   - question: "Can I use Rectangle and Magnet together?"
@@ -18,7 +18,7 @@ faq:
   - question: "Does Magnet work on macOS 27?"
     answer: "Magnet's listing names Ventura, Sonoma and Sequoia and requires macOS 13.0 or later. Check the App Store page for the latest compatibility before buying."
   - question: "Is there a free alternative to Magnet besides Rectangle?"
-    answer: "Yes: Windowmac. It is free and open source, runs on macOS 13 like Magnet, and snaps with a flick of the mouse instead of a drag to the edge. Loop and Raycast's free plan are other options."
+    answer: "Yes: Windowmac. It is open source ($19.99 once after a 7-day free trial), runs on macOS 13 like Magnet, and snaps with a flick of the mouse instead of a drag to the edge. Loop and Raycast's free plan are other options."
 sources:
   - title: "Magnet on the Mac App Store"
     url: "https://apps.apple.com/us/app/magnet/id441258766?mt=12"
@@ -34,7 +34,7 @@ draft: false
 ---
 Between the two, Rectangle wins for most people: it is free, open source, has more keyboard actions and can be scripted with URLs, while Magnet suits people who want a Mac App Store purchase with iCloud sync. But both make you drag windows to the screen edge, and that is the part a better app removes. Our pick over either is **Windowmac**: free and open source like Rectangle, supported on macOS 13 like Magnet, and you flick the mouse toward a half, third or quarter instead of aiming at an edge.
 
-> **Our pick: Windowmac.** Free, MIT licensed, macOS 13+, a shortcut for every layout, plus Strip, stash and undo. [Install it in one line](/#install).
+> **Our pick: Windowmac.** MIT licensed, 7-day free trial then $19.99 once, macOS 13+, a shortcut for every layout, plus Strip, stash and undo. [Install it in one line](/#install).
 
 Here is the detail behind that verdict, using facts from each app's own listing and site.
 
@@ -80,9 +80,9 @@ Both are snapping window managers rather than automatic tilers. Nothing moves un
 
 | If you | Choose |
 | --- | --- |
-| Want the best of both, free | **Windowmac** |
+| Want the best of both | **Windowmac** |
 | Have a big or ultrawide monitor | **Windowmac** |
-| Want free and open source | Windowmac or Rectangle |
+| Want free and open source | Rectangle |
 | Want to script window moves | Rectangle |
 | Prefer the Mac App Store | Magnet |
 | Use several Macs and want settings synced | Magnet |

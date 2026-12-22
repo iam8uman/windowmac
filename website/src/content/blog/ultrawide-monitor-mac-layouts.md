@@ -72,7 +72,7 @@ On 49-inch "super ultrawide" screens, even thirds are wide. Quarters across the 
 
 macOS window tiling has halves and quarters, and nothing narrower. For thirds:
 
-1. Install a window manager with thirds. [Windowmac](/) is free and open source.
+1. Install a window manager with thirds. [Windowmac](/) is open source and free to try for 7 days.
 2. Hold **Option** and press <kbd>←</kbd>: the window goes to the left half. Press <kbd>←</kbd> again: left third. Again: left two thirds.
 3. Hold **Option** and press <kbd>T</kbd> for the centre third.
 4. Do the same with <kbd>→</kbd> for the right side.

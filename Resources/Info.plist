@@ -30,13 +30,13 @@
     <string>© 2026 Suman Sharma. MIT License.</string>
     <!-- Dodo Payments: leave DodoCheckoutURL empty to ship Windowmac free. Set it to the product's
          static payment link (https://checkout.dodopayments.com/buy/pdt_...?quantity=1) to turn on
-         the 14-day trial and lifetime license key. No API key goes in the app. -->
+         the 7-day trial and lifetime license key. No API key goes in the app. -->
     <key>DodoCheckoutURL</key>
     <string></string>
     <key>DodoEnvironment</key>
     <string>live_mode</string>
     <key>DodoDisplayPrice</key>
-    <string>$9.99</string>
+    <string>$19.99</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>

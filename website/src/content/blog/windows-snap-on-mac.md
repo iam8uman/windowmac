@@ -19,7 +19,7 @@ faq:
   - question: "Why doesn't dragging a window to the edge snap it on my Mac?"
     answer: "Snapping by dragging needs macOS Sequoia 15 or later, and the switches in System Settings, Desktop & Dock, under Windows, must be on. On older versions, use a window manager."
   - question: "What is the best free app for Windows-style snapping on a Mac?"
-    answer: "Rectangle is a popular free option with Windows-like keyboard shortcuts and edge snapping. Windowmac is a free alternative that uses a gesture under the pointer instead of the screen edges. Both are open source."
+    answer: "Rectangle is a popular free option with Windows-like keyboard shortcuts and edge snapping. Windowmac is an alternative (7-day free trial, then $19.99 once) that uses a gesture under the pointer instead of the screen edges. Both are open source."
 sources:
   - title: "Microsoft Support: Snap your windows"
     url: "https://support.microsoft.com/en-us/windows/snap-your-windows-885a9b1e-a983-a3b1-16cd-c531795e6241"

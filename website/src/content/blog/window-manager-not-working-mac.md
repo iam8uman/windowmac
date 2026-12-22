@@ -78,4 +78,4 @@ Run one window manager at a time for each job. If you keep Rectangle for shortcu
 
 ## When is it time to try a different app?
 
-If a window manager keeps losing its permission or no longer supports your macOS version, it may be time to switch. Windowmac is free and open source, needs only the Accessibility permission, never connects to the internet and is signed with a Developer ID and notarized by Apple. For a wider look at the options, see the [Rectangle alternatives](/blog/rectangle-alternatives/) roundup or take the [window manager quiz](/quiz/which-mac-window-manager/).
+If a window manager keeps losing its permission or no longer supports your macOS version, it may be time to switch. Windowmac is open source with a 7-day free trial, needs only the Accessibility permission, only goes online to check its license and is signed with a Developer ID and notarized by Apple. For a wider look at the options, see the [Rectangle alternatives](/blog/rectangle-alternatives/) roundup or take the [window manager quiz](/quiz/which-mac-window-manager/).

@@ -646,7 +646,7 @@ private struct AboutTab: View {
                 Link("Report a bug", destination: AppInfo.repository.appendingPathComponent("issues"))
             }
             Divider().frame(width: 320)
-            Text("Free and open source under the MIT License.\nMade by Suman Sharma (@iam8uman on GitHub).")
+            Text("Open source under the MIT License.\nMade by Suman Sharma (@iam8uman on GitHub).")
                 .multilineTextAlignment(.center)
                 .font(.callout)
                 .foregroundStyle(.secondary)
