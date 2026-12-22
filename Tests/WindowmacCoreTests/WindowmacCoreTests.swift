@@ -229,6 +229,66 @@ final class TrialTests: XCTestCase {
     }
 }
 
+final class DodoLicenseTests: XCTestCase {
+    func testEnvironmentParsingAndURLs() {
+        XCTAssertEqual(DodoEnvironment(setting: "live_mode"), .live)
+        XCTAssertEqual(DodoEnvironment(setting: " Test "), .test)
+        XCTAssertNil(DodoEnvironment(setting: ""))
+        XCTAssertNil(DodoEnvironment(setting: "prod"))
+        XCTAssertEqual(DodoLicenseEndpoint.activate.url(in: .live).absoluteString, "https://live.dodopayments.com/licenses/activate")
+        XCTAssertEqual(DodoLicenseEndpoint.validate.url(in: .test).absoluteString, "https://test.dodopayments.com/licenses/validate")
+    }
+
+    func testCleanKey() {
+        XCTAssertEqual(DodoLicenseAPI.clean("  ABCD-1234\n-EFGH \t"), "ABCD-1234-EFGH")
+    }
+
+    func testRequestBodies() throws {
+        let activate = try JSONSerialization.jsonObject(with: DodoLicenseAPI.activateBody(key: "K", deviceName: "Mac")) as? [String: String]
+        XCTAssertEqual(activate, ["license_key": "K", "name": "Mac"])
+        let validate = try JSONSerialization.jsonObject(with: DodoLicenseAPI.validateBody(key: "K", instanceID: "lki_1")) as? [String: String]
+        XCTAssertEqual(validate, ["license_key": "K", "license_key_instance_id": "lki_1"])
+    }
+
+    func testParseActivation() {
+        let ok = Data(#"{"id":"lki_123","name":"Mac"}"#.utf8)
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: ok), .success("lki_123"))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: Data("{}".utf8)), .failure(.unexpectedResponse))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 403, data: Data()), .failure(.inactive))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 404, data: Data()), .failure(.notFound))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 422, data: Data()), .failure(.activationLimitReached))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 500, data: Data()), .failure(.server(status: 500)))
+    }
+
+    func testParseValidation() {
+        XCTAssertEqual(DodoLicenseAPI.parseValidation(status: 200, data: Data(#"{"valid":true}"#.utf8)), .success(true))
+        XCTAssertEqual(DodoLicenseAPI.parseValidation(status: 200, data: Data(#"{"valid":false}"#.utf8)), .success(false))
+        XCTAssertEqual(DodoLicenseAPI.parseValidation(status: 404, data: Data()), .success(false))
+        XCTAssertEqual(DodoLicenseAPI.parseValidation(status: 503, data: Data()), .failure(.server(status: 503)))
+    }
+
+    func testGracePeriod() {
+        let checked = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        XCTAssertTrue(LicenseGrace.stillValid(lastValidatedAt: checked, now: checked + day * 29))
+        XCTAssertFalse(LicenseGrace.stillValid(lastValidatedAt: checked, now: checked + day * 30))
+        XCTAssertTrue(LicenseGrace.stillValid(lastValidatedAt: checked, now: checked - day * 400))
+    }
+
+    func testMaskedKey() {
+        XCTAssertEqual(StoredLicense(key: "ABCD-EFGH-WXYZ", instanceID: "i", lastValidatedAt: Date()).maskedKey, "••••WXYZ")
+    }
+
+    func testCheckoutRedirect() {
+        let base = URL(string: "https://checkout.dodopayments.com/buy/pdt_1?quantity=1")!
+        let url = DodoCheckout.url(base: base, redirect: URL(string: "https://www.windowmac.app/activate/"))
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        XCTAssertTrue(items.contains(URLQueryItem(name: "quantity", value: "1")))
+        XCTAssertTrue(items.contains(URLQueryItem(name: "redirect_url", value: "https://www.windowmac.app/activate/")))
+        XCTAssertEqual(DodoCheckout.url(base: base, redirect: nil), base)
+    }
+}
+
 final class StripTests: XCTestCase {
     let viewport = CGRect(x: 0, y: 25, width: 1200, height: 800)
     let gap: CGFloat = 10

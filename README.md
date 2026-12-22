@@ -122,12 +122,19 @@ Releases are automatic. Bump `CFBundleShortVersionString` in `Resources/Info.pli
 
 The product requirements, design decisions and roadmap are in [docs/PRD.md](docs/PRD.md).
 
-### Licensing (RevenueCat)
+### Licensing (Dodo Payments)
 
-Windowmac uses RevenueCat for a 14-day free trial and a one-time lifetime license (entitlement `swoop_pro`, product `swoop_lifetime`, offering `default`).
+Windowmac has a 14-day free trial, then a one-time lifetime license sold through [Dodo Payments](https://dodopayments.com) (Merchant of Record, so tax is handled). Buyers get a license key by email and paste it into Windowmac. The app checks it with Dodo's public license endpoints (`/licenses/activate`, `/licenses/validate`, `/licenses/deactivate`), so **no API key ships in the app**.
 
-- **Debug builds** (`swift run`) use the RevenueCat **Test Store**, so purchases are simulated. `WINDOWMAC_TRIAL_EXPIRED=1 swift run` shows the "trial ended" screen immediately.
-- **Release builds** stay free until `RevenueCatAPIKey` (a production public key) and `RevenueCatWebPurchaseURL` (a RevenueCat Web Purchase Link) are set in `Resources/Info.plist`. Test Store keys are ignored in release builds, because RevenueCat crashes release builds that contain one.
+Set it up once in the Dodo dashboard:
+
+1. Create a one-time product (for example $9.99) and attach a **License Key** entitlement. Set the activation limit to the number of Macs per purchase (for example 3) and leave the expiry empty for lifetime.
+2. Copy the product's static payment link: `https://checkout.dodopayments.com/buy/pdt_…?quantity=1`.
+3. In `Resources/Info.plist`, set `DodoCheckoutURL` to that link, `DodoEnvironment` to `live_mode` and `DodoDisplayPrice` to the price.
+
+Release builds stay free while `DodoCheckoutURL` is empty. The app validates the key on launch and every few hours; if Dodo can't be reached it keeps working for 30 days since the last good check. A refunded or revoked key stops working at the next check. **Deactivate on This Mac** (Settings → License) frees an activation for another Mac.
+
+**Debug builds** default to test mode: `WINDOWMAC_DODO_CHECKOUT_URL="https://test.checkout.dodopayments.com/buy/pdt_…?quantity=1" swift run`, pay with a Dodo test card, then paste the emailed test key. `WINDOWMAC_TRIAL_EXPIRED=1 swift run` shows the "trial ended" screen immediately.
 
 ### Project layout
 
