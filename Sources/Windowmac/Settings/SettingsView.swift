@@ -562,6 +562,7 @@ private struct StripTab: View {
 
 private struct LicenseTab: View {
     @ObservedObject private var license = LicenseManager.shared
+    @State private var key = ""
 
     var body: some View {
         Form {
@@ -586,24 +587,45 @@ private struct LicenseTab: View {
                 }
             }
 
-            if license.licensingEnabled && license.status != .licensed {
+            if license.licensingEnabled, let stored = license.license, license.status == .licensed {
+                Section {
+                    LabeledContent("License key", value: stored.maskedKey)
+                    HStack {
+                        Button("Deactivate on This Mac") { license.deactivate() }
+                            .disabled(license.isWorking)
+                        if license.isWorking { ProgressView().controlSize(.small) }
+                    }
+                } footer: {
+                    Text("Deactivate to move your license to another Mac.")
+                }
+            } else if license.licensingEnabled {
                 Section {
                     HStack {
                         Button("Buy Windowmac (\(license.price))") { license.buy() }
                             .buttonStyle(.borderedProminent)
                             .disabled(license.isWorking)
-                        Button("Restore Purchase") { license.restore() }
-                            .disabled(license.isWorking)
                         if license.isWorking { ProgressView().controlSize(.small) }
                     }
-                    if let message = license.message {
-                        Text(message).font(.callout).foregroundStyle(.secondary)
+                    HStack {
+                        TextField("License key", text: $key)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit { license.activate(key: key) }
+                        Button("Activate") { license.activate(key: key) }
+                            .disabled(license.isWorking || key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
+                } footer: {
+                    Text("Payments are handled by Dodo Payments. Your license key arrives by email after checkout.")
+                }
+            }
+
+            if let message = license.message {
+                Section {
+                    Text(message).font(.callout).foregroundStyle(.secondary)
                 }
             }
         }
         .formStyle(.grouped)
-        .onAppear { license.refresh() }
+        .onAppear { license.refresh(force: true) }
     }
 }
 

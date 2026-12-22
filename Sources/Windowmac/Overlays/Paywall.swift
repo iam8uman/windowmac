@@ -2,10 +2,11 @@ import AppKit
 import SwiftUI
 import WindowmacCore
 
-/// "Your free trial has ended" window with Buy and Restore.
+/// "Your free trial has ended" window with Buy and a field for the Dodo Payments license key.
 struct PaywallView: View {
     @ObservedObject var manager: LicenseManager
     var onClose: () -> Void
+    @State private var key = ""
 
     private var headline: String {
         switch manager.status {
@@ -54,8 +55,20 @@ struct PaywallView: View {
                 .controlSize(.large)
                 .disabled(manager.isWorking)
 
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Already bought it? Paste the license key from your receipt email.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    HStack {
+                        TextField("License key", text: $key)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit { manager.activate(key: key) }
+                        Button("Activate") { manager.activate(key: key) }
+                            .disabled(manager.isWorking || key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+
                 HStack {
-                    Button("Restore Purchase") { manager.restore() }
                     Spacer()
                     Button(manager.status == .expired ? "Not Now" : "Close", action: onClose)
                 }

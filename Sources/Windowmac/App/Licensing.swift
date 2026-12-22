@@ -1,133 +1,178 @@
 import AppKit
 import Combine
-import RevenueCat
 import Security
 import WindowmacCore
 
-/// RevenueCat identifiers. These must match the Windowmac project in the RevenueCat dashboard.
-/// (They keep the app's original "swoop" prefix so existing dashboard config and purchases still match.)
-enum RevenueCatConfig {
-    static let entitlement = "swoop_pro"
-    static let productID = "swoop_lifetime"
+/// Dodo Payments settings, read from Info.plist.
+///
+/// - `DodoCheckoutURL`: the static payment link of the Windowmac product, for example
+///   `https://checkout.dodopayments.com/buy/pdt_…?quantity=1`. Leave it empty to ship Windowmac free.
+/// - `DodoEnvironment`: `live_mode` or `test_mode`. Defaults to live in release builds and test in debug.
+/// - `DodoDisplayPrice`: the price shown on the Buy button (Dodo has no public price lookup).
+///
+/// Debug builds (`swift run`, which has no Info.plist) can set `WINDOWMAC_DODO_CHECKOUT_URL`
+/// and `WINDOWMAC_DODO_ENVIRONMENT` in the environment instead.
+enum DodoConfig {
     static let fallbackPrice = "$9.99"
 
-    /// Public SDK key. Release builds read it from Info.plist (`RevenueCatAPIKey`).
-    /// Debug builds fall back to the Test Store key, which RevenueCat makes crash in release
-    /// builds on purpose, so it is never used there.
-    static var apiKey: String? {
-        if let key = Bundle.main.object(forInfoDictionaryKey: "RevenueCatAPIKey") as? String,
-           !key.isEmpty, !key.hasPrefix("$(") {
-            #if DEBUG
-            return key
-            #else
-            return key.hasPrefix("test_") ? nil : key
-            #endif
+    private static func setting(_ plistKey: String, env: String) -> String? {
+        #if DEBUG
+        if let value = ProcessInfo.processInfo.environment[env], !value.isEmpty { return value }
+        #endif
+        guard let value = Bundle.main.object(forInfoDictionaryKey: plistKey) as? String,
+              !value.isEmpty, !value.hasPrefix("$(") else { return nil }
+        return value
+    }
+
+    static var checkoutURL: URL? {
+        setting("DodoCheckoutURL", env: "WINDOWMAC_DODO_CHECKOUT_URL").flatMap(URL.init(string:))
+    }
+
+    static var environment: DodoEnvironment {
+        if let env = DodoEnvironment(setting: setting("DodoEnvironment", env: "WINDOWMAC_DODO_ENVIRONMENT")) {
+            return env
         }
         #if DEBUG
-        return "test_hdtchnynYCunrkvcsaYWDwtHzWf"
+        return .test
         #else
-        return nil
+        return .live
         #endif
     }
 
-    /// RevenueCat Web Purchase Link (Paddle / Web Billing checkout). When set, "Buy" opens it in
-    /// the browser with this Mac's app user ID; otherwise the purchase goes through the SDK
-    /// (Test Store while developing).
-    static var webPurchaseURL: URL? {
-        guard let raw = Bundle.main.object(forInfoDictionaryKey: "RevenueCatWebPurchaseURL") as? String,
-              !raw.isEmpty, !raw.hasPrefix("$(") else { return nil }
-        return URL(string: raw)
+    static var price: String {
+        setting("DodoDisplayPrice", env: "WINDOWMAC_DODO_PRICE") ?? fallbackPrice
+    }
+
+    /// Where the browser lands after paying.
+    static let thanksURL = URL(string: "https://www.windowmac.app/activate/")!
+}
+
+/// Talks to Dodo Payments' public license endpoints. No API key: these endpoints are public by design.
+struct DodoLicenseClient {
+    var environment: DodoEnvironment
+
+    private func post(_ endpoint: DodoLicenseEndpoint, body: Data) async throws -> (Int, Data) {
+        var request = URLRequest(url: endpoint.url(in: environment), timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Windowmac/\(AppInfo.version)", forHTTPHeaderField: "User-Agent")
+        request.httpBody = body
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
+        } catch {
+            throw DodoLicenseError.offline
+        }
+    }
+
+    func activate(key: String, deviceName: String) async throws -> String {
+        let (status, data) = try await post(.activate, body: try DodoLicenseAPI.activateBody(key: key, deviceName: deviceName))
+        return try DodoLicenseAPI.parseActivation(status: status, data: data).get()
+    }
+
+    func validate(_ license: StoredLicense) async throws -> Bool {
+        let body = try DodoLicenseAPI.validateBody(key: license.key, instanceID: license.instanceID)
+        let (status, data) = try await post(.validate, body: body)
+        return try DodoLicenseAPI.parseValidation(status: status, data: data).get()
+    }
+
+    func deactivate(_ license: StoredLicense) async throws {
+        let body = try DodoLicenseAPI.deactivateBody(key: license.key, instanceID: license.instanceID)
+        let (status, _) = try await post(.deactivate, body: body)
+        // 404 means it's already gone, which is what we wanted.
+        guard (200..<300).contains(status) || status == 404 else { throw DodoLicenseError.server(status: status) }
     }
 }
 
-/// Trial + lifetime license, backed by RevenueCat's swoop_pro entitlement.
+/// Trial + lifetime license, backed by a Dodo Payments license key.
 /// Used from the main thread only (menu, settings, event tap all run on the main run loop).
 final class LicenseManager: ObservableObject {
     static let shared = LicenseManager()
 
     @Published private(set) var status: LicenseStatus = .free
-    @Published private(set) var price = RevenueCatConfig.fallbackPrice
+    @Published private(set) var price = DodoConfig.price
     @Published private(set) var isWorking = false
+    @Published private(set) var license: StoredLicense?
     @Published var message: String?
 
-    private var hasEntitlement = false
-    private var package: Package?
     private var started = false
+    private var lastCheck = Date.distantPast
     private lazy var paywall = PaywallController(manager: self)
+    private lazy var client = DodoLicenseClient(environment: DodoConfig.environment)
 
-    var licensingEnabled: Bool { RevenueCatConfig.apiKey != nil }
+    var licensingEnabled: Bool { DodoConfig.checkoutURL != nil }
 
     // MARK: Start
 
     func start() {
         guard !started else { return }
         started = true
-        guard let key = RevenueCatConfig.apiKey else {
+        guard licensingEnabled else {
             status = .free
             return
         }
-        recompute(trialStart: TrialClock.startDate())
+        license = LicenseStore.load()
+        recompute()
         if status == .expired {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                // Only nag if RevenueCat hasn't found a purchase in the meantime.
                 if self?.status == .expired { self?.showPaywall() }
             }
         }
+        refresh(force: true)
 
-        Purchases.logLevel = .warn
-        Purchases.configure(withAPIKey: key)
-
-        Task { @MainActor [weak self] in
-            for await info in Purchases.shared.customerInfoStream {
-                self?.apply(info)
-            }
-        }
-        Task { @MainActor [weak self] in await self?.loadOffering() }
-
-        // Coming back from the browser checkout: check right away.
+        // Back from the browser checkout, or the Mac woke up: re-check now and then.
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             self?.refresh()
         }
-        // The trial runs out while the app stays open.
+        // The trial (or the offline grace period) runs out while the app stays open.
         Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in
-            self?.recompute(trialStart: TrialClock.startDate())
+            self?.recompute()
+            self?.refresh()
         }
     }
 
     // MARK: State
 
-    @MainActor
-    private func apply(_ info: CustomerInfo) {
-        hasEntitlement = info.entitlements[RevenueCatConfig.entitlement]?.isActive == true
-        recompute(trialStart: TrialClock.startDate())
-        if hasEntitlement { paywall.close() }
+    private var hasValidLicense: Bool {
+        guard let license else { return false }
+        return LicenseGrace.stillValid(lastValidatedAt: license.lastValidatedAt, now: Date())
     }
 
-    private func recompute(trialStart: Date) {
-        status = TrialPolicy.status(trialStart: trialStart, now: Date(),
-                                    hasEntitlement: hasEntitlement, licensingEnabled: licensingEnabled)
+    private func recompute() {
+        status = TrialPolicy.status(trialStart: TrialClock.startDate(), now: Date(),
+                                    hasEntitlement: hasValidLicense, licensingEnabled: licensingEnabled)
+        if status == .licensed { paywall.close() }
     }
 
-    @MainActor
-    private func loadOffering() async {
-        do {
-            let offerings = try await Purchases.shared.offerings()
-            let current = offerings.current
-            package = current?.lifetime
-                ?? current?.availablePackages.first { $0.storeProduct.productIdentifier == RevenueCatConfig.productID }
-                ?? current?.availablePackages.first
-            if let p = package { price = p.storeProduct.localizedPriceString }
-        } catch {
-            NSLog("Windowmac: could not load offerings: \(error.localizedDescription)")
-        }
+    private func save(_ new: StoredLicense?) {
+        license = new
+        if let new { LicenseStore.save(new) } else { LicenseStore.delete() }
+        recompute()
     }
 
-    func refresh() {
-        guard licensingEnabled else { return }
+    /// Re-validates the stored key with Dodo. Checks at most every 6 hours unless forced.
+    func refresh(force: Bool = false) {
+        guard licensingEnabled, let current = license else { return }
+        guard force || Date().timeIntervalSince(lastCheck) > 6 * 60 * 60 else { return }
+        lastCheck = Date()
         Task { @MainActor [weak self] in
-            guard let info = try? await Purchases.shared.customerInfo(fetchPolicy: .fetchCurrent) else { return }
-            self?.apply(info)
+            guard let self else { return }
+            do {
+                if try await self.client.validate(current) {
+                    var updated = current
+                    updated.lastValidatedAt = Date()
+                    self.save(updated)
+                } else {
+                    // Refunded, revoked, or deactivated elsewhere: fail closed, no grace period.
+                    self.save(nil)
+                    self.message = "Your Windowmac license is no longer active on this Mac."
+                }
+            } catch {
+                // Offline or Dodo hiccup: keep the license within the grace period.
+                self.recompute()
+            }
         }
     }
 
@@ -153,69 +198,95 @@ final class LicenseManager: ObservableObject {
         }
     }
 
-    // MARK: Buy / restore
+    // MARK: Buy / activate / deactivate
 
     func buy() {
-        guard licensingEnabled else { return }
+        guard let base = DodoConfig.checkoutURL else { return }
         message = nil
-        if let base = RevenueCatConfig.webPurchaseURL {
-            // Web Purchase Link + app user ID, so the purchase lands on this Mac's RevenueCat customer.
-            let url = base.appendingPathComponent(Purchases.shared.appUserID)
-            NSWorkspace.shared.open(url)
-            message = "Finish checkout in your browser. Windowmac unlocks as soon as you come back."
+        NSWorkspace.shared.open(DodoCheckout.url(base: base, redirect: DodoConfig.thanksURL))
+        message = "Finish checkout in your browser. Dodo Payments emails you a license key: paste it here to unlock Windowmac."
+    }
+
+    func activate(key raw: String) {
+        let key = DodoLicenseAPI.clean(raw)
+        guard !key.isEmpty else {
+            message = DodoLicenseError.emptyKey.message
             return
         }
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            if self.package == nil { await self.loadOffering() }
-            guard let package = self.package else {
-                self.message = "Couldn't load the price. Check your internet connection and try again."
-                return
-            }
-            self.isWorking = true
-            defer { self.isWorking = false }
-            do {
-                let result = try await Purchases.shared.purchase(package: package)
-                if !result.userCancelled { self.apply(result.customerInfo) }
-            } catch {
-                self.message = Self.describe(error)
-            }
-        }
-    }
-
-    func restore() {
-        guard licensingEnabled else { return }
         message = nil
+        isWorking = true
+        let deviceName = Host.current().localizedName ?? "Mac"
         Task { @MainActor [weak self] in
             guard let self else { return }
-            self.isWorking = true
             defer { self.isWorking = false }
             do {
-                let info = try await Purchases.shared.restorePurchases()
-                self.apply(info)
-                if !self.hasEntitlement {
-                    self.message = "No Windowmac purchase found for this Mac yet. If you bought it in the browser, open the link in your receipt email on this Mac."
-                }
+                let instance = try await self.client.activate(key: key, deviceName: deviceName)
+                self.save(StoredLicense(key: key, instanceID: instance, lastValidatedAt: Date()))
+                self.message = "License activated. Thank you for buying Windowmac!"
+            } catch let error as DodoLicenseError {
+                self.message = error.message
             } catch {
-                self.message = Self.describe(error)
+                self.message = error.localizedDescription
             }
         }
     }
 
-    private static func describe(_ error: Error) -> String {
-        if let code = error as? RevenueCat.ErrorCode {
-            switch code {
-            case .networkError, .offlineConnectionError:
-                return "You seem to be offline. Check your connection and try again."
-            case .purchaseNotAllowedError:
-                return "Purchases aren't allowed on this Mac."
-            case .paymentPendingError:
-                return "Your payment is pending. Windowmac unlocks when it goes through."
-            default:
-                return code.localizedDescription
+    /// Frees this Mac's activation so the key can be used on another Mac.
+    func deactivate() {
+        guard let current = license else { return }
+        message = nil
+        isWorking = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.isWorking = false }
+            do {
+                try await self.client.deactivate(current)
+                self.save(nil)
+                self.message = "License removed from this Mac. You can activate it on another Mac now."
+            } catch let error as DodoLicenseError {
+                self.message = error.message
+            } catch {
+                self.message = error.localizedDescription
             }
         }
-        return error.localizedDescription
+    }
+}
+
+/// The activated license, kept in the Keychain.
+enum LicenseStore {
+    private static let service = "com.iam8uman.windowmac.license"
+    private static let account = "dodo"
+
+    private static var match: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
+    }
+
+    static func load() -> StoredLicense? {
+        var query = match
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return try? decoder.decode(StoredLicense.self, from: data)
+    }
+
+    static func save(_ license: StoredLicense) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        guard let data = try? encoder.encode(license) else { return }
+        SecItemDelete(match as CFDictionary)
+        var attributes = match
+        attributes[kSecValueData as String] = data
+        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(attributes as CFDictionary, nil)
+    }
+
+    static func delete() {
+        SecItemDelete(match as CFDictionary)
     }
 }
 
