@@ -63,7 +63,7 @@ export const SAME_MAKER: MakerLink[] = [
   {
     name: 'Slidemac',
     url: 'https://www.slidemac.app/',
-    icon: 'https://slidemac.vercel.app/icon.png',
+    icon: 'https://www.slidemac.app/icon.png',
     pitch: 'Trackpad edges for volume, brightness and apps.',
   },
   {
@@ -93,7 +93,7 @@ export const APPS: AppInfo[] = [
     key: 'slidemac',
     name: 'Slidemac',
     url: 'https://www.slidemac.app/',
-    icon: 'https://slidemac.vercel.app/icon.png',
+    icon: 'https://www.slidemac.app/icon.png',
     pitch: 'Slide along your trackpad edges for volume, brightness (even external monitors), apps and keyboard light.',
   },
   {

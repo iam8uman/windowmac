@@ -5,7 +5,7 @@
 | Owner | Suman Sharma ([@iam8uman](https://github.com/iam8uman)) |
 | Status | v1.2.0: Strip mode (November 2026) |
 | Repo | https://github.com/iam8uman/windowmac |
-| Website | https://windowmac.vercel.app |
+| Website | https://www.windowmac.app |
 | License | MIT, free and open source |
 | Platform | macOS 13+ (Apple silicon and Intel) |
 
@@ -88,7 +88,7 @@ General (launch at login, padding, step size, animation, cursor follows window, 
 `windowmac://` links for every action, for example `windowmac://action/right-half`, `windowmac://screen/next`, `windowmac://direction/top-left`, `windowmac://custom/<name>`, `windowmac://stash/left`, `windowmac://undo`, `windowmac://settings`. Running `Windowmac --list` prints every command.
 
 ### 5.6 Install and first run
-- **One-liner:** `curl -fsSL https://windowmac.vercel.app/install.sh | bash` downloads the latest release into Applications, clears the quarantine flag and opens it.
+- **One-liner:** `curl -fsSL https://www.windowmac.app/install.sh | bash` downloads the latest release into Applications, clears the quarantine flag and opens it.
 - **Download:** unzip, drag to Applications, then follow macOS's first-run flow: "Not Opened" → Done → System Settings → Privacy & Security → Open Anyway → confirm. The website shows each screen.
 - **Permission:** Accessibility only. Windowmac polls for it and starts on its own once granted.
 

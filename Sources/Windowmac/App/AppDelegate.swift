@@ -8,7 +8,7 @@ enum AppInfo {
     static var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
     }
-    static let website = URL(string: "https://windowmac.vercel.app")!
+    static let website = URL(string: "https://www.windowmac.app")!
     static let repository = URL(string: "https://github.com/iam8uman/windowmac")!
 }
 
