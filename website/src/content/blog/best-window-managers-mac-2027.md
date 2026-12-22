@@ -1,7 +1,7 @@
 ---
 title: "Best Window Managers for Mac in 2027"
 slug: best-window-managers-mac-2027
-description: "Windowmac is our pick for the best Mac window manager in 2027: free, open source and a flick away. Then every other option by style, with verified prices, licences and macOS versions."
+description: "Windowmac is our pick for the best Mac window manager in 2027: open source and a flick away. Then every other option by style, with verified prices, licences and macOS versions."
 publishedAt: 2026-11-17
 type: roundup
 tags:
@@ -11,7 +11,7 @@ primaryApp: windowmac
 feature: quiz/which-mac-window-manager
 faq:
   - question: "What is the best free window manager for Mac in 2027?"
-    answer: "Windowmac. It is free and MIT licensed, runs on macOS 13 and later on Apple silicon and Intel, and snaps a window to a half, third or quarter with one flick of the mouse instead of a drag to the screen edge. Rectangle, Loop, AeroSpace and Amethyst are the other free, open-source options."
+    answer: "Windowmac. It is MIT licensed ($19.99 once after a 7-day free trial), runs on macOS 13 and later on Apple silicon and Intel, and snaps a window to a half, third or quarter with one flick of the mouse instead of a drag to the screen edge. Rectangle, Loop, AeroSpace and Amethyst are the other free, open-source options."
   - question: "Do I need a window manager on macOS 27?"
     answer: "Not if halves, quarters and fill cover what you do. macOS tiling handles those. A window manager adds thirds, multi-display moves, more shortcuts, saved layouts or automatic tiling."
   - question: "Which Mac window manager is best for an ultrawide monitor?"
@@ -53,7 +53,7 @@ draft: false
 ---
 The best window manager for Mac in 2027 is **Windowmac**. Hold Option, flick the mouse toward where a window should go and let go: halves, thirds, quarters, maximise or centre, without aiming at a screen edge. It also has a shortcut for every layout, a Strip mode for crowded screens, and it is free, open source and never connects to the internet. If you want something else, **Rectangle** is the edge-snapping standard, **Moom** saves multi-app layouts and **AeroSpace** tiles everything automatically.
 
-> **Our pick: Windowmac.** Free, MIT licensed, macOS 13+ on Apple silicon and Intel, notarized by Apple. [Install it in one line](/#install) or try the live demo on the [home page](/).
+> **Our pick: Windowmac.** MIT licensed, 7-day free trial then $19.99 once, macOS 13+ on Apple silicon and Intel, notarized by Apple. [Install it in one line](/#install) or try the live demo on the [home page](/).
 
 Below, every option ranked and grouped by style, with prices, licences and macOS versions taken from each app's own site, repository or App Store page.
 
@@ -68,7 +68,7 @@ Two things matter when choosing this year:
 
 | Rank | App | Style | Price | Open source | macOS |
 | --- | --- | --- | --- | --- | --- |
-| **1** | **Windowmac** | **Flick gesture, shortcuts, Strip** | **Free** | **Yes (MIT)** | **13+** |
+| **1** | **Windowmac** | **Flick gesture, shortcuts, Strip** | **$19.99 once (7-day trial)** | **Yes (MIT)** | **13+** |
 | 2 | Rectangle | Snap areas and shortcuts | Free | Yes (MIT) | 14+ |
 | 3 | Loop | Radial gesture and shortcuts | Free | Yes (GPL-3.0) | 13+ |
 | 4 | Magnet | Snap areas and shortcuts | $4.99, Mac App Store (US) | No | 13+ |
@@ -121,7 +121,7 @@ See [yabai vs AeroSpace](/blog/yabai-vs-aerospace/) for a head-to-head.
 
 | You | Start with |
 | --- | --- |
-| Want the best all-rounder, free | **Windowmac** |
+| Want the best all-rounder | **Windowmac** |
 | Have a big or ultrawide monitor and use a mouse | **Windowmac** |
 | Want nothing extra | macOS tiling |
 | Use edges only and are on macOS 14+ | Rectangle |
@@ -130,4 +130,4 @@ See [yabai vs AeroSpace](/blog/yabai-vs-aerospace/) for a head-to-head.
 | Live on the trackpad | Swish |
 | Want everything tiled automatically | AeroSpace or Amethyst |
 
-Still unsure? Start with Windowmac: it is free, and the [demo on the home page](/) runs in your browser. The [window manager quiz](/quiz/which-mac-window-manager/) asks six questions about how you work. If you are deciding whether to keep Rectangle now that macOS tiles windows, read [macOS tiling vs Rectangle](/blog/macos-tiling-vs-rectangle/), and for a deeper list of Rectangle replacements see [Rectangle alternatives](/blog/rectangle-alternatives/).
+Still unsure? Start with Windowmac: it is free for 7 days, and the [demo on the home page](/) runs in your browser. The [window manager quiz](/quiz/which-mac-window-manager/) asks six questions about how you work. If you are deciding whether to keep Rectangle now that macOS tiles windows, read [macOS tiling vs Rectangle](/blog/macos-tiling-vs-rectangle/), and for a deeper list of Rectangle replacements see [Rectangle alternatives](/blog/rectangle-alternatives/).

@@ -91,7 +91,7 @@ Split View has limits. Not every app supports it, it holds only two apps, and sw
 
 The built-in methods need either a careful drag to the edge or a three-key shortcut. A window manager gives you a faster gesture plus layouts macOS does not have, such as **thirds** and **two thirds**.
 
-With [Windowmac](/), a free and open-source window manager:
+With [Windowmac](/), an open-source window manager with a 7-day free trial:
 
 1. Hold **Option**. A small ring appears right under your pointer.
 2. Nudge the mouse toward where the window should go: left, right, a corner or up to maximise.

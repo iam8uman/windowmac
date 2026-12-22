@@ -14,10 +14,10 @@ export const SITE = {
   ogLocale: 'en_US',
   tagline: 'Flick windows into place on your Mac',
   description:
-    'Windowmac is a free, open-source window manager for macOS. Hold Option and flick to snap windows to halves, thirds, quarters or another screen.',
+    'Windowmac is an open-source window manager for macOS, free for 7 days and then $19.99 once. Hold Option and flick to snap windows to halves, thirds, quarters or another screen.',
   installCommand: 'curl -fsSL https://www.windowmac.app/install.sh | bash',
   installHref: '/#install',
-  ctaLabel: 'Install Windowmac free',
+  ctaLabel: 'Try Windowmac free for 7 days',
   ogImage: '/og.png',
   icon: '/icon.png',
   favicon: '/favicon.png',
@@ -31,7 +31,7 @@ export const SITE = {
     'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap',
   /** Facts the guides may state about the product. Writers must not claim anything beyond these. */
   facts: [
-    'Free and open source under the MIT license; no account, no tracking, never connects to the internet.',
+    'Open source under the MIT license. 7-day free trial, then a one-time $19.99 lifetime license (no subscription). No account, no tracking; it only goes online to check the license key.',
     'macOS 13 Ventura or later, Apple silicon and Intel.',
     'Hold Option, flick the mouse toward a target, release: halves, thirds, two thirds, quarters, maximise, almost maximise, centre.',
     'Send windows to the next or previous display; keyboard shortcuts while holding Option for every layout.',
@@ -80,14 +80,14 @@ export const SAME_MAKER: MakerLink[] = [
   },
 ];
 
-/** The three free Mac apps. Every guide cross-promotes all three. */
+/** The three Mac apps (each: 7-day free trial, then $19.99 once). Every guide cross-promotes all three. */
 export const APPS: AppInfo[] = [
   {
     key: 'windowmac',
     name: 'Windowmac',
     url: 'https://www.windowmac.app/',
     icon: 'https://www.windowmac.app/icon.png',
-    pitch: 'Hold Option and flick to snap any window to halves, thirds or another screen. Free and open source.',
+    pitch: 'Hold Option and flick to snap any window to halves, thirds or another screen. Open source, 7-day free trial.',
   },
   {
     key: 'slidemac',
@@ -101,7 +101,7 @@ export const APPS: AppInfo[] = [
     name: 'Screenmac',
     url: 'https://www.screenmac.app/',
     icon: 'https://www.screenmac.app/icon.png',
-    pitch: 'Screenshots and screen recordings with annotation and redaction. Native, free, nothing uploaded.',
+    pitch: 'Screenshots and screen recordings with annotation and redaction. Native, nothing uploaded, 7-day free trial.',
   },
 ];
 

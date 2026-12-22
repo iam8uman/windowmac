@@ -13,7 +13,7 @@ faq:
   - question: "Can macOS snap windows to thirds?"
     answer: "No. Built-in window tiling in macOS Sequoia 15 and later only offers halves and quarters. You need a window manager for thirds."
   - question: "What is the best free app for thirds on a Mac?"
-    answer: "Several free apps do it: Windowmac and Loop with a radial gesture or keys, Rectangle by dragging or shortcuts, and Raycast's free window management commands."
+    answer: "Several apps do it: Windowmac (7-day free trial) and Loop with a radial gesture or keys, Rectangle by dragging or shortcuts, and Raycast's free window management commands."
   - question: "How do I snap a window to the top third on a vertical monitor?"
     answer: "Use a window manager with vertical thirds. Windowmac has top, middle and bottom thirds and two-thirds layouts that you can put on any key or ring direction."
   - question: "Are thirds useful on a laptop?"
@@ -31,7 +31,7 @@ seoTitle: "How to Snap Windows to Thirds on a Mac"
 seoDescription: "macOS has no window thirds. Get left, centre and right thirds, two thirds and vertical thirds on a Mac with free window managers. Steps for each."
 draft: true
 ---
-macOS cannot snap a window to a third of the screen: its built-in tiling only does halves and quarters. To get thirds, install a window manager. With the free **Windowmac**, hold **Option** and press an arrow key twice for a third, or **Option-T** for the centre third. **Rectangle**, **Loop** and **Raycast** also offer thirds for free.
+macOS cannot snap a window to a third of the screen: its built-in tiling only does halves and quarters. To get thirds, install a window manager. With **Windowmac** (free for 7 days), hold **Option** and press an arrow key twice for a third, or **Option-T** for the centre third. **Rectangle**, **Loop** and **Raycast** also offer thirds for free.
 
 Thirds matter most on wide screens, where a half is wider than most apps need. Here is how to get them in each app, including two thirds and vertical thirds.
 
@@ -50,7 +50,7 @@ Apple's window tiling, added in macOS Sequoia 15, lists left, right, top and bot
 
 ## How do I snap to thirds with Windowmac?
 
-[Windowmac](/) is free and open source and runs on macOS 13 or later. Its arrow keys cycle through sizes, so thirds are one extra press away from halves.
+[Windowmac](/) is open source, free to try for 7 days, and runs on macOS 13 or later. Its arrow keys cycle through sizes, so thirds are one extra press away from halves.
 
 **With the keyboard (hold Option the whole time):**
 

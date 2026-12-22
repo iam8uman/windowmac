@@ -209,9 +209,9 @@ final class TrialTests: XCTestCase {
     let day: TimeInterval = 86_400
 
     func testTrialCountsDown() {
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start, hasEntitlement: false), .trial(daysLeft: 14))
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 13.5, hasEntitlement: false), .trial(daysLeft: 1))
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 14, hasEntitlement: false), .expired)
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start, hasEntitlement: false), .trial(daysLeft: 7))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 6.5, hasEntitlement: false), .trial(daysLeft: 1))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 7, hasEntitlement: false), .expired)
         XCTAssertFalse(LicenseStatus.expired.canUseWindowmac)
     }
 
@@ -220,7 +220,7 @@ final class TrialTests: XCTestCase {
     }
 
     func testClockSetBackDoesNotExtend() {
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start - day * 30, hasEntitlement: false), .trial(daysLeft: 14))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start - day * 30, hasEntitlement: false), .trial(daysLeft: 7))
     }
 
     func testDisabledLicensingIsFree() {
