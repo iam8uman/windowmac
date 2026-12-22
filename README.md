@@ -11,7 +11,7 @@ Hold Option, flick the mouse toward where a window should go, and let go.</p>
   <a href="#install"><b>Install</b></a> ·
   <a href="https://www.windowmac.app">Website</a> ·
   <a href="https://github.com/iam8uman/windowmac/releases/latest/download/Windowmac.zip">Download .zip</a><br>
-  macOS 13+ · Apple silicon &amp; Intel · Free &amp; open source (MIT)
+  macOS 13+ · Apple silicon &amp; Intel · Open source (MIT) · 7-day free trial, then $19.99 once
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@ Hold Option, flick the mouse toward where a window should go, and let go.</p>
 - **Theming.** Change the radial menu's size, thickness, shape (circle or rounded square) and colour, and the preview's padding, corners, border and fill. It follows your macOS accent colour by default.
 - **Automation** with the `windowmac://` URL scheme. It works from Terminal, Shortcuts, Raycast, Alfred and BetterTouchTool.
 - Smooth animations, gaps between windows, haptic feedback, ignored apps, launch at login, and import/export of settings.
-- **Private.** It needs only the Accessibility permission. There's no account, no network and no telemetry.
+- **Private.** It needs only the Accessibility permission. There's no account and no telemetry; it only goes online to check your license key.
 
 ## Install
 
@@ -124,11 +124,11 @@ The product requirements, design decisions and roadmap are in [docs/PRD.md](docs
 
 ### Licensing (Dodo Payments)
 
-Windowmac has a 14-day free trial, then a one-time lifetime license sold through [Dodo Payments](https://dodopayments.com) (Merchant of Record, so tax is handled). Buyers get a license key by email and paste it into Windowmac. The app checks it with Dodo's public license endpoints (`/licenses/activate`, `/licenses/validate`, `/licenses/deactivate`), so **no API key ships in the app**.
+Windowmac has a 7-day free trial, then a one-time lifetime license sold through [Dodo Payments](https://dodopayments.com) (Merchant of Record, so tax is handled). Buyers get a license key by email and paste it into Windowmac. The app checks it with Dodo's public license endpoints (`/licenses/activate`, `/licenses/validate`, `/licenses/deactivate`), so **no API key ships in the app**.
 
 Set it up once in the Dodo dashboard:
 
-1. Create a one-time product (for example $9.99) and attach a **License Key** entitlement. Set the activation limit to the number of Macs per purchase (for example 3) and leave the expiry empty for lifetime.
+1. Create a one-time product ($19.99) and attach a **License Key** entitlement. Set the activation limit to the number of Macs per purchase (for example 3) and leave the expiry empty for lifetime.
 2. Copy the product's static payment link: `https://checkout.dodopayments.com/buy/pdt_…?quantity=1`.
 3. In `Resources/Info.plist`, set `DodoCheckoutURL` to that link, `DodoEnvironment` to `live_mode` and `DodoDisplayPrice` to the price.
 

@@ -67,7 +67,7 @@ The "& Quarters" layouts are the built-in three-window option. One window gets h
 
 ## How do I get three equal columns?
 
-macOS tiling only splits in halves and quarters. Three equal columns need a window manager. In [Windowmac](/), free and open source:
+macOS tiling only splits in halves and quarters. Three equal columns need a window manager. In [Windowmac](/), open source with a 7-day free trial:
 
 | Hold Option and press | Window goes to |
 | --- | --- |

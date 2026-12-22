@@ -13,7 +13,7 @@ import WindowmacCore
 /// Debug builds (`swift run`, which has no Info.plist) can set `WINDOWMAC_DODO_CHECKOUT_URL`
 /// and `WINDOWMAC_DODO_ENVIRONMENT` in the environment instead.
 enum DodoConfig {
-    static let fallbackPrice = "$9.99"
+    static let fallbackPrice = "$19.99"
 
     private static func setting(_ plistKey: String, env: String) -> String? {
         #if DEBUG

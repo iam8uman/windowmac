@@ -10,7 +10,7 @@ primaryApp: windowmac
 feature: quiz/which-mac-window-manager
 faq:
   - question: "What is the best free alternative to Rectangle?"
-    answer: "Windowmac. It is free and MIT licensed like Rectangle, still supports macOS 13 and Intel Macs, and replaces dragging to screen edges with a flick of the mouse, plus a shortcut for every layout. Loop, Raycast's free plan and AeroSpace are the other free options."
+    answer: "Windowmac. It is MIT licensed like Rectangle ($19.99 once after a 7-day free trial), still supports macOS 13 and Intel Macs, and replaces dragging to screen edges with a flick of the mouse, plus a shortcut for every layout. Loop, Raycast's free plan and AeroSpace are the other free options."
   - question: "Is Rectangle still free?"
     answer: "Yes. Rectangle is free and open source under the MIT licence. Rectangle Pro is a separate paid app from the same developer with extra features such as app layouts and iCloud sync."
   - question: "Does Rectangle work on older macOS versions?"
@@ -42,9 +42,9 @@ seoTitle: "7 Rectangle Alternatives for Mac (Free and Paid)"
 seoDescription: "Leaving Rectangle? Compare Windowmac, Loop, Rectangle Pro, Magnet, Moom, Raycast and AeroSpace: price, open source, macOS version and what each does best."
 draft: false
 ---
-The best Rectangle alternative for Mac is **Windowmac**. It is free and MIT licensed like Rectangle, but you flick the mouse toward a half, third or quarter instead of dragging to the screen edge, it still runs on macOS 13 and Intel Macs, and it adds Strip, stash and undo. The other options: **Loop** for a radial menu with AppleScript, **Rectangle Pro** or **Moom** for saved multi-app layouts, **Magnet** for a cheap Mac App Store app, **Raycast** if you already use it, and **AeroSpace** for automatic tiling.
+The best Rectangle alternative for Mac is **Windowmac**. It is MIT licensed like Rectangle (free for 7 days, then $19.99 once), but you flick the mouse toward a half, third or quarter instead of dragging to the screen edge, it still runs on macOS 13 and Intel Macs, and it adds Strip, stash and undo. The other options: **Loop** for a radial menu with AppleScript, **Rectangle Pro** or **Moom** for saved multi-app layouts, **Magnet** for a cheap Mac App Store app, **Raycast** if you already use it, and **AeroSpace** for automatic tiling.
 
-> **Our pick: Windowmac.** Everything people leave Rectangle over (aiming at edges, macOS 14 only, too many shortcuts to memorise) is what it was built to fix. [Install it free](/#install).
+> **Our pick: Windowmac.** Everything people leave Rectangle over (aiming at edges, macOS 14 only, too many shortcuts to memorise) is what it was built to fix. [Try it free for 7 days](/#install).
 
 Here is why people move on from Rectangle, then each option with verified facts.
 
@@ -62,7 +62,7 @@ Rectangle is a keyboard-and-snap-areas window manager based on the older Spectac
 
 | App | Price | Open source | macOS | Main style |
 | --- | --- | --- | --- | --- |
-| **Windowmac (our pick)** | **Free** | **Yes, MIT** | **13+** | **Flick gesture, shortcuts, Strip** |
+| **Windowmac (our pick)** | **$19.99 once (7-day trial)** | **Yes, MIT** | **13+** | **Flick gesture, shortcuts, Strip** |
 | Loop | Free | Yes, GPL-3.0 | 13+ | Radial gesture and shortcuts |
 | Rectangle Pro | Paid, 10-day trial | No | 13.5+ | Rectangle plus layouts and more |
 | Magnet | $4.99 (Mac App Store, US) | No | 13+ | Snap areas and shortcuts |
@@ -77,7 +77,7 @@ Prices and versions are from each app's own site, repository or App Store listin
 
 [Windowmac](/) replaces edge snapping with a radial gesture. Hold **Option**, nudge the mouse toward where the window should go, and let go; a ring under the pointer shows the target and an outline previews the result. Click while holding to cycle half, third and two thirds. Holding Option and pressing a key works too: arrows for halves and thirds, 1 to 4 for quarters, brackets for the next or previous screen, Z to undo.
 
-It also has **Strip**, which lines up every window on a screen as scrolling columns, plus stash, custom layouts and a `windowmac://` link for every action. It is free and MIT licensed, needs only the Accessibility permission and never connects to the internet. The trade-off: it is not on the Mac App Store, so you install it from its website with a one-line command or a .zip download.
+It also has **Strip**, which lines up every window on a screen as scrolling columns, plus stash, custom layouts and a `windowmac://` link for every action. It is MIT licensed, needs only the Accessibility permission and only goes online to check its license. It costs $19.99 once after a 7-day free trial. The trade-off: it is not on the Mac App Store, so you install it from its website with a one-line command or a .zip download.
 
 **Best for:** almost everyone leaving Rectangle, and especially big monitors, mouse users and anyone on macOS 13 who wants a current, free app.
 
@@ -119,6 +119,6 @@ AeroSpace is a free, MIT-licensed, i3-like tiling window manager. It arranges wi
 
 ## Which one should you switch to?
 
-Switch to [Windowmac](/#install). It keeps what you liked about Rectangle (free, open source, a shortcut for every layout) and removes the part that made you look: aiming windows at screen edges. It takes about ten seconds to install and you can try the gesture first in the [live demo](/).
+Switch to [Windowmac](/#install). It keeps what you liked about Rectangle (open source, a shortcut for every layout) and removes the part that made you look: aiming windows at screen edges. It takes about ten seconds to install and you can try the gesture first in the [live demo](/).
 
 If you are on macOS Sequoia 15 or later and only ever use halves and fill, the built-in tiling may be enough; our [macOS tiling vs Rectangle](/blog/macos-tiling-vs-rectangle/) guide compares them directly. Still unsure? The [window manager quiz](/quiz/which-mac-window-manager/) asks six questions about how you work and suggests a style.

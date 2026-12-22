@@ -84,7 +84,7 @@ macOS Ventura 13 and Sonoma 14 do not have edge snapping. You can still use **Sp
 
 Dragging to an edge is easy on a laptop but slow on a big or ultrawide monitor, where the edge can be a long way from the window. Gesture-based window managers fix this by putting the targets right under your pointer.
 
-With Windowmac, a free and open-source window manager:
+With Windowmac, an open-source window manager with a 7-day free trial:
 
 1. Hold **Option**. A small ring appears under the pointer.
 2. Nudge the mouse toward where the window should go: left or right for halves, up to maximise, diagonally for a quarter.

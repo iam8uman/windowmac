@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../data/site';
 interface Props { heading?: string; text?: string }
-const { heading = `Try ${SITE.name}, free`, text = SITE.description } = Astro.props;
+const { heading = `Try ${SITE.name} free for 7 days`, text = SITE.description } = Astro.props;
 ---
 <section class="k-cta" aria-labelledby="cta-h">
   <img src={SITE.icon} alt={`${SITE.name} app icon`} width="72" height="72" loading="lazy" />

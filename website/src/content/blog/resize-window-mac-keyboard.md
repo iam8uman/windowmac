@@ -67,7 +67,7 @@ For completeness, two mouse tricks from Apple are worth knowing because they are
 
 ## How do I nudge, grow and shrink windows from the keyboard?
 
-This is where a window manager earns its place. In [Windowmac](/), which is free and open source, every key works while you hold **Option**:
+This is where a window manager earns its place. In [Windowmac](/), which is open source with a 7-day free trial, every key works while you hold **Option**:
 
 | Hold Option and press | What happens |
 | --- | --- |

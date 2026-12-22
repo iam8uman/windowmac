@@ -11,7 +11,7 @@ primaryApp: windowmac
 feature: tools/window-shortcut-cheat-sheet
 faq:
   - question: "Is macOS tiling as good as Rectangle?"
-    answer: "For halves, quarters, fill and centre, yes. Rectangle adds thirds, more shortcuts and display moves. If you are adding an app anyway, Windowmac is our pick: free and open source, with thirds, display moves and undo, and you flick toward the target instead of dragging to an edge."
+    answer: "For halves, quarters, fill and centre, yes. Rectangle adds thirds, more shortcuts and display moves. If you are adding an app anyway, Windowmac is our pick: open source with a 7-day free trial, with thirds, display moves and undo, and you flick toward the target instead of dragging to an edge."
   - question: "Can I use macOS tiling and Rectangle at the same time?"
     answer: "You can, but both respond to dragging a window to the screen edge. If you keep Rectangle, consider turning off the macOS switches for dragging windows to tile in Desktop & Dock settings, or turning off Rectangle's snap areas."
   - question: "Does macOS tiling have thirds?"
@@ -101,7 +101,7 @@ The Fn-Control shortcuts and Rectangle's own shortcuts use different keys, so bo
 
 ## What is better than both?
 
-Both macOS tiling and Rectangle ask you to drag to an edge or remember a shortcut. [Windowmac](/) puts the targets under your pointer instead, which is why it is our pick over both. It is free and open source: hold **Option**, flick toward where the window should go, and let go. It has thirds, quarters, next-screen moves and undo, works on macOS 13 or later, and its shortcuts only work while Option is held, so they never clash with Fn-Control. Its Strip mode also lines up every window on a screen as scrolling columns, something neither built-in tiling nor Rectangle offers. [Install it in one line](/#install).
+Both macOS tiling and Rectangle ask you to drag to an edge or remember a shortcut. [Windowmac](/) puts the targets under your pointer instead, which is why it is our pick over both. It is open source and free to try for 7 days: hold **Option**, flick toward where the window should go, and let go. It has thirds, quarters, next-screen moves and undo, works on macOS 13 or later, and its shortcuts only work while Option is held, so they never clash with Fn-Control. Its Strip mode also lines up every window on a screen as scrolling columns, something neither built-in tiling nor Rectangle offers. [Install it in one line](/#install).
 
 ## So which should you use?
 

@@ -19,7 +19,7 @@ public enum LicenseStatus: Equatable, Sendable {
 }
 
 public enum TrialPolicy {
-    public static let length: TimeInterval = 14 * 24 * 60 * 60
+    public static let length: TimeInterval = 7 * 24 * 60 * 60
 
     public static func status(trialStart: Date, now: Date, hasEntitlement: Bool, licensingEnabled: Bool = true) -> LicenseStatus {
         guard licensingEnabled else { return .free }
