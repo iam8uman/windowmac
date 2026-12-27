@@ -590,6 +590,9 @@ private struct LicenseTab: View {
             if license.licensingEnabled, let stored = license.license, license.status == .licensed {
                 Section {
                     LabeledContent("License key", value: stored.maskedKey)
+                    if let owner = stored.licensedTo {
+                        LabeledContent("Licensed to", value: owner)
+                    }
                     HStack {
                         Button("Deactivate on This Mac") { license.deactivate() }
                             .disabled(license.isWorking)

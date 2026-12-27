@@ -12,7 +12,7 @@ faq:
   - question: "Is Windowmac a fork of Loop?"
     answer: "No. Windowmac was inspired by radial window managers like Loop, but it is an independent implementation with no shared code."
   - question: "Are Windowmac and Loop free?"
-    answer: "Loop is free. Windowmac is free to try for 7 days, then a one-time $19.99. Both are open source: Windowmac uses the MIT licence and Loop uses GPL-3.0."
+    answer: "Loop is free. Windowmac is free to try for 3 days, then a one-time $19.99. Both are open source: Windowmac uses the MIT licence and Loop uses GPL-3.0."
   - question: "Which is better, Loop or Windowmac?"
     answer: "Windowmac. It does everything the radial menu in Loop does (preview, cycles, stash, custom layouts, URL automation) and adds Strip, which lines up every window on a screen as scrolling columns, under the more permissive MIT licence and with no network access at all."
   - question: "Can I use Caps Lock as the trigger key in either app?"
@@ -30,7 +30,7 @@ seoTitle: "Windowmac vs Loop: Radial Mac Window Managers Compared"
 seoDescription: "Windowmac vs Loop: both open-source radial window managers for Mac. Compare licence, Strip, drag snapping, install and maturity to pick one."
 draft: false
 ---
-**Windowmac** is the better radial window manager for most people. Both apps work the same way at heart: hold a trigger key, move the mouse toward where a window should go, and let go. Both are open source and need macOS 13 or later; Loop is free, and Windowmac is $19.99 once after a 7-day free trial. Windowmac matches Loop on the radial menu, preview, cycles, stash and custom layouts, then adds **Strip**, a scrolling-columns mode for screens with too many windows, under the more permissive MIT licence, with no account and no network access.
+**Windowmac** is the better radial window manager for most people. Both apps work the same way at heart: hold a trigger key, move the mouse toward where a window should go, and let go. Both are open source and need macOS 13 or later; Loop is free, and Windowmac is $19.99 once after a 3-day free trial. Windowmac matches Loop on the radial menu, preview, cycles, stash and custom layouts, then adds **Strip**, a scrolling-columns mode for screens with too many windows, under the more permissive MIT licence, with no account and no network access.
 
 > **Our pick: Windowmac.** Everything you would use Loop for, plus Strip. [Install it in one line](/#install) or try the [live demo](/).
 

@@ -41,11 +41,17 @@ public struct StoredLicense: Codable, Equatable, Sendable {
     /// The license key instance Dodo created for this Mac. Validation and deactivation need it.
     public var instanceID: String
     public var lastValidatedAt: Date
+    /// The Dodo product the key was activated for (missing in licenses saved before this was checked).
+    public var productID: String?
+    /// The buyer's email from the activation reply, shown as "Licensed to …".
+    public var licensedTo: String?
 
-    public init(key: String, instanceID: String, lastValidatedAt: Date) {
+    public init(key: String, instanceID: String, lastValidatedAt: Date, productID: String? = nil, licensedTo: String? = nil) {
         self.key = key
         self.instanceID = instanceID
         self.lastValidatedAt = lastValidatedAt
+        self.productID = productID
+        self.licensedTo = licensedTo
     }
 
     /// "••••-WXYZ": enough to recognise the key without showing it.
@@ -66,6 +72,8 @@ public enum DodoLicenseError: Error, Equatable, Sendable {
     case offline
     case server(status: Int)
     case unexpectedResponse
+    /// The key is valid, but for a different Dodo product (another app).
+    case wrongProduct
 
     public var message: String {
         switch self {
@@ -76,7 +84,28 @@ public enum DodoLicenseError: Error, Equatable, Sendable {
         case .offline: return "You seem to be offline. Check your connection and try again."
         case .server(let status): return "Dodo Payments returned an error (\(status)). Try again in a moment."
         case .unexpectedResponse: return "Got an unexpected reply from Dodo Payments. Try again in a moment."
+        case .wrongProduct: return "That key is for a different app. Use the key from your Windowmac receipt email."
         }
+    }
+}
+
+/// What a successful activation tells us.
+public struct DodoActivation: Equatable, Sendable {
+    public let instanceID: String
+    public let productID: String?
+    public let customerEmail: String?
+
+    public init(instanceID: String, productID: String?, customerEmail: String? = nil) {
+        self.instanceID = instanceID
+        self.productID = productID
+        self.customerEmail = customerEmail
+    }
+
+    /// True when the key belongs to `expected`. With no expected product configured, any key is accepted.
+    /// A key that isn't tied to any product is rejected when a product is expected.
+    public func matches(expectedProductID expected: String?) -> Bool {
+        guard let expected, !expected.isEmpty else { return true }
+        return productID == expected
     }
 }
 
@@ -98,13 +127,16 @@ public enum DodoLicenseAPI {
         try validateBody(key: key, instanceID: instanceID)
     }
 
-    /// The instance ID from a `/licenses/activate` reply (201).
-    public static func parseActivation(status: Int, data: Data) -> Result<String, DodoLicenseError> {
+    /// The instance ID and product from a `/licenses/activate` reply (201).
+    /// Dodo puts the product in `product.product_id` when the key is tied to a product.
+    public static func parseActivation(status: Int, data: Data) -> Result<DodoActivation, DodoLicenseError> {
         switch status {
         case 200..<300:
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let id = json["id"] as? String, !id.isEmpty else { return .failure(.unexpectedResponse) }
-            return .success(id)
+            let product = (json["product"] as? [String: Any])?["product_id"] as? String
+            let email = (json["customer"] as? [String: Any])?["email"] as? String
+            return .success(DodoActivation(instanceID: id, productID: product, customerEmail: email))
         case 403: return .failure(.inactive)
         case 404: return .failure(.notFound)
         case 422: return .failure(.activationLimitReached)

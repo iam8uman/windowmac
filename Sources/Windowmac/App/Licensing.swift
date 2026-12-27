@@ -17,25 +17,43 @@ enum DodoConfig {
 
     private static func setting(_ plistKey: String, env: String) -> String? {
         #if DEBUG
-        if let value = ProcessInfo.processInfo.environment[env], !value.isEmpty { return value }
+        if let value = DebugEnv.values[env], !value.isEmpty { return value }
         #endif
         guard let value = Bundle.main.object(forInfoDictionaryKey: plistKey) as? String,
               !value.isEmpty, !value.hasPrefix("$(") else { return nil }
         return value
     }
 
+    /// The Windowmac product in Dodo's test mode. Debug builds use it, so they never touch live keys.
+    static let testProductID = "pdt_0Ns4noth6a8TnQ0hmOlBm"
+    static let testCheckoutURL = URL(string: "https://test.checkout.dodopayments.com/buy/pdt_0Ns4noth6a8TnQ0hmOlBm?quantity=1")!
+
     static var checkoutURL: URL? {
-        setting("DodoCheckoutURL", env: "WINDOWMAC_DODO_CHECKOUT_URL").flatMap(URL.init(string:))
+        #if DEBUG
+        // Debug builds stay free unless asked: WINDOWMAC_LICENSING=1 uses the built-in test product,
+        // WINDOWMAC_DODO_CHECKOUT_URL points at any other link.
+        if let url = DebugEnv.values["WINDOWMAC_DODO_CHECKOUT_URL"].flatMap(URL.init(string:)) { return url }
+        return DebugEnv.values["WINDOWMAC_LICENSING"] == "1" ? testCheckoutURL : nil
+        #else
+        return setting("DodoCheckoutURL", env: "WINDOWMAC_DODO_CHECKOUT_URL").flatMap(URL.init(string:))
+        #endif
+    }
+
+    /// Keys for any other Dodo product are refused. Empty means no product check.
+    static var productID: String? {
+        #if DEBUG
+        return DebugEnv.values["WINDOWMAC_DODO_PRODUCT_ID"] ?? testProductID
+        #else
+        return setting("DodoProductID", env: "WINDOWMAC_DODO_PRODUCT_ID")
+        #endif
     }
 
     static var environment: DodoEnvironment {
-        if let env = DodoEnvironment(setting: setting("DodoEnvironment", env: "WINDOWMAC_DODO_ENVIRONMENT")) {
-            return env
-        }
         #if DEBUG
-        return .test
+        // Always test mode unless WINDOWMAC_DODO_ENVIRONMENT says otherwise; Info.plist doesn't count here.
+        return DodoEnvironment(setting: DebugEnv.values["WINDOWMAC_DODO_ENVIRONMENT"]) ?? .test
         #else
-        return .live
+        return DodoEnvironment(setting: setting("DodoEnvironment", env: "WINDOWMAC_DODO_ENVIRONMENT")) ?? .live
         #endif
     }
 
@@ -66,7 +84,7 @@ struct DodoLicenseClient {
         }
     }
 
-    func activate(key: String, deviceName: String) async throws -> String {
+    func activate(key: String, deviceName: String) async throws -> DodoActivation {
         let (status, data) = try await post(.activate, body: try DodoLicenseAPI.activateBody(key: key, deviceName: deviceName))
         return try DodoLicenseAPI.parseActivation(status: status, data: data).get()
     }
@@ -98,6 +116,8 @@ final class LicenseManager: ObservableObject {
 
     private var started = false
     private var lastCheck = Date.distantPast
+    /// A stored license was out of its offline grace period at launch; wait for Dodo before the paywall.
+    private var launchCheckPending = false
     private lazy var paywall = PaywallController(manager: self)
     private lazy var client = DodoLicenseClient(environment: DodoConfig.environment)
 
@@ -112,11 +132,15 @@ final class LicenseManager: ObservableObject {
             status = .free
             return
         }
+        // Decide from the Keychain before showing anything. With a stored license, the paywall
+        // only appears if the check with Dodo actually fails, never as a flash on launch.
         license = LicenseStore.load()
         recompute()
-        if status == .expired {
+        if license != nil {
+            launchCheckPending = status == .expired
+        } else if status == .expired {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                if self?.status == .expired { self?.showPaywall() }
+                if self?.status == .expired, self?.license == nil { self?.showPaywall() }
             }
         }
         refresh(force: true)
@@ -135,13 +159,21 @@ final class LicenseManager: ObservableObject {
 
     // MARK: State
 
+    /// How much of the free trial is left (1 → 0), for the menu's progress bar.
+    var trialFractionLeft: Double { TrialPolicy.fractionLeft(trialStart: TrialClock.startDate(), now: now()) }
+
+    /// The later of the system clock and the latest time seen, so setting the clock back gains nothing.
+    private func now() -> Date { ClockStore.effectiveNow() }
+
     private var hasValidLicense: Bool {
         guard let license else { return false }
-        return LicenseGrace.stillValid(lastValidatedAt: license.lastValidatedAt, now: Date())
+        if let expected = DodoConfig.productID, !expected.isEmpty,
+           let product = license.productID, product != expected { return false }
+        return LicenseGrace.stillValid(lastValidatedAt: license.lastValidatedAt, now: now())
     }
 
     private func recompute() {
-        status = TrialPolicy.status(trialStart: TrialClock.startDate(), now: Date(),
+        status = TrialPolicy.status(trialStart: TrialClock.startDate(), now: now(),
                                     hasEntitlement: hasValidLicense, licensingEnabled: licensingEnabled)
         if status == .licensed { paywall.close() }
     }
@@ -162,16 +194,21 @@ final class LicenseManager: ObservableObject {
             do {
                 if try await self.client.validate(current) {
                     var updated = current
-                    updated.lastValidatedAt = Date()
+                    updated.lastValidatedAt = self.now()
                     self.save(updated)
+                    self.launchCheckPending = false
                 } else {
                     // Refunded, revoked, or deactivated elsewhere: fail closed, no grace period.
                     self.save(nil)
                     self.message = "Your Windowmac license is no longer active on this Mac."
+                    if self.status == .expired { self.showPaywall() }
+                    self.launchCheckPending = false
                 }
             } catch {
                 // Offline or Dodo hiccup: keep the license within the grace period.
                 self.recompute()
+                if self.launchCheckPending, self.status == .expired { self.showPaywall() }
+                self.launchCheckPending = false
             }
         }
     }
@@ -220,8 +257,16 @@ final class LicenseManager: ObservableObject {
             guard let self else { return }
             defer { self.isWorking = false }
             do {
-                let instance = try await self.client.activate(key: key, deviceName: deviceName)
-                self.save(StoredLicense(key: key, instanceID: instance, lastValidatedAt: Date()))
+                let activation = try await self.client.activate(key: key, deviceName: deviceName)
+                guard activation.matches(expectedProductID: DodoConfig.productID) else {
+                    // A real key, but for another product: free the slot it just used, then explain.
+                    let stray = StoredLicense(key: key, instanceID: activation.instanceID, lastValidatedAt: Date())
+                    try? await self.client.deactivate(stray)
+                    self.message = DodoLicenseError.wrongProduct.message
+                    return
+                }
+                self.save(StoredLicense(key: key, instanceID: activation.instanceID, lastValidatedAt: self.now(),
+                                        productID: activation.productID, licensedTo: activation.customerEmail))
                 self.message = "License activated. Thank you for buying Windowmac!"
             } catch let error as DodoLicenseError {
                 self.message = error.message
@@ -254,7 +299,7 @@ final class LicenseManager: ObservableObject {
 
 /// The activated license, kept in the Keychain.
 enum LicenseStore {
-    private static let service = "com.iam8uman.windowmac.license"
+    private static let service = "com.iam8uman.windowmac.license" + KeychainNamespace.suffix
     private static let account = "dodo"
 
     private static var match: [String: Any] {
@@ -293,13 +338,13 @@ enum LicenseStore {
 /// When the free trial started. Kept in the Keychain so reinstalling Windowmac doesn't restart it.
 enum TrialClock {
     // Keeps the original Swoop name on purpose, so the rename doesn't hand out a fresh trial.
-    private static let service = "com.iam8uman.swoop.trial"
+    private static let service = "com.iam8uman.swoop.trial" + KeychainNamespace.suffix
     private static let account = "trialStart"
 
     static func startDate() -> Date {
         #if DEBUG
         // WINDOWMAC_TRIAL_EXPIRED=1 swift run  → see the "trial ended" paywall right away.
-        if ProcessInfo.processInfo.environment["WINDOWMAC_TRIAL_EXPIRED"] == "1" {
+        if DebugEnv.values["WINDOWMAC_TRIAL_EXPIRED"] == "1" {
             return Date().addingTimeInterval(-TrialPolicy.length - 60)
         }
         #endif
@@ -324,13 +369,13 @@ enum TrialClock {
             return Date(timeIntervalSince1970: seconds)
         }
         // Fallback if the Keychain isn't available.
-        let fallback = UserDefaults.standard.double(forKey: "WindowmacTrialStart")
+        let fallback = UserDefaults.standard.double(forKey: "WindowmacTrialStart" + KeychainNamespace.suffix)
         return fallback > 0 ? Date(timeIntervalSince1970: fallback) : nil
     }
 
     private static func write(_ date: Date) {
         let text = String(date.timeIntervalSince1970)
-        UserDefaults.standard.set(date.timeIntervalSince1970, forKey: "WindowmacTrialStart")
+        UserDefaults.standard.set(date.timeIntervalSince1970, forKey: "WindowmacTrialStart" + KeychainNamespace.suffix)
         let match: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -341,4 +386,95 @@ enum TrialClock {
         attributes[kSecValueData as String] = Data(text.utf8)
         SecItemAdd(attributes as CFDictionary, nil)
     }
+}
+
+/// The latest time Windowmac has seen, kept in the Keychain next to the trial start, so setting the
+/// Mac's clock back can't give the trial or the offline grace period back.
+enum ClockStore {
+    private static let service = "com.iam8uman.windowmac.clock" + KeychainNamespace.suffix
+    private static let account = "latestSeen"
+    private static var cached: Date?
+
+    private static var match: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
+    }
+
+    /// `max(now, latest seen)`, recording `now` when the clock has moved on.
+    static func effectiveNow(now: Date = KeychainNamespace.now()) -> Date {
+        let latest = cached ?? read()
+        let effective = ClockGuard.effectiveNow(now: now, latestSeen: latest)
+        // Write only when time has moved on by a minute, to keep Keychain traffic low.
+        if latest == nil || effective.timeIntervalSince(latest!) > 60 { write(effective) }
+        return effective
+    }
+
+    private static func read() -> Date? {
+        var query = match
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data, let text = String(data: data, encoding: .utf8),
+              let seconds = TimeInterval(text) else { return nil }
+        let date = Date(timeIntervalSince1970: seconds)
+        cached = date
+        return date
+    }
+
+    private static func write(_ date: Date) {
+        cached = date
+        SecItemDelete(match as CFDictionary)
+        var attributes = match
+        attributes[kSecValueData as String] = Data(String(date.timeIntervalSince1970).utf8)
+        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(attributes as CFDictionary, nil)
+    }
+}
+
+/// Debug builds can keep their Keychain items (and the trial fallback in UserDefaults) apart from
+/// the installed app's, so testing never touches a real trial or license:
+/// `WINDOWMAC_KEYCHAIN_SUFFIX=.test`. Always empty in release builds.
+enum KeychainNamespace {
+    /// The system clock, shifted in debug builds by `WINDOWMAC_CLOCK_OFFSET_DAYS` to test trial expiry
+    /// and clock rollback without changing the Mac's date.
+    static func now() -> Date {
+        #if DEBUG
+        if let days = DebugEnv.values["WINDOWMAC_CLOCK_OFFSET_DAYS"].flatMap(Double.init) {
+            return Date().addingTimeInterval(days * 86_400)
+        }
+        #endif
+        return Date()
+    }
+
+    static let suffix: String = {
+        #if DEBUG
+        return DebugEnv.values["WINDOWMAC_KEYCHAIN_SUFFIX"] ?? ""
+        #else
+        return ""
+        #endif
+    }()
+}
+
+/// Debug-only settings: the process environment, plus `license-test.env` (KEY=value lines) next to
+/// the .app, so a test build opened from Finder can be pointed at a scenario without a terminal.
+/// Release builds never read the file.
+enum DebugEnv {
+    static let values: [String: String] = {
+        var merged: [String: String] = [:]
+        #if DEBUG
+        let file = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("license-test.env")
+        if let text = try? String(contentsOf: file, encoding: .utf8) {
+            for line in text.split(whereSeparator: \.isNewline) {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.hasPrefix("#"), let eq = trimmed.firstIndex(of: "=") else { continue }
+                merged[String(trimmed[..<eq])] = String(trimmed[trimmed.index(after: eq)...])
+            }
+        }
+        #endif
+        // The real environment wins over the file.
+        merged.merge(ProcessInfo.processInfo.environment) { _, env in env }
+        return merged
+    }()
 }

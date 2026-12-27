@@ -160,6 +160,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         let settings = store.settings
 
+        // License first, like other polished Mac apps: trial progress, trial ended, or the owner.
+        let license = LicenseManager.shared
+        if license.licensingEnabled {
+            menu.addItem(LicenseMenuHeader.menuItem(status: license.status, fractionLeft: license.trialFractionLeft,
+                                                    licensedTo: license.license?.licensedTo))
+            if license.status == .licensed {
+                menu.addItem(item("Manage License…", #selector(showPaywall)))
+            } else {
+                let buy = item("Buy Windowmac: \(license.price)…", #selector(buyLicense))
+                buy.image = NSImage(systemSymbolName: "cart", accessibilityDescription: nil)
+                menu.addItem(buy)
+                let enter = item("Enter License Key…", #selector(showPaywall))
+                enter.image = NSImage(systemSymbolName: "key", accessibilityDescription: nil)
+                menu.addItem(enter)
+            }
+            menu.addItem(.separator())
+        }
+
         let state: String
         if !AX.isTrusted(prompt: false) {
             state = "Needs Accessibility permission"
@@ -173,15 +191,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         header.isEnabled = false
         menu.addItem(header)
 
-        let license = LicenseManager.shared
-        if !license.statusLine.isEmpty {
-            let line = NSMenuItem(title: license.statusLine, action: nil, keyEquivalent: "")
-            line.isEnabled = false
-            menu.addItem(line)
-            if license.status != .licensed {
-                menu.addItem(item("Buy Windowmac (\(license.price))…", #selector(showPaywall)))
-            }
-        }
 
         if !AX.isTrusted(prompt: false) {
             menu.addItem(item("Fix Accessibility Permission…", #selector(grantPermission)))
@@ -241,6 +250,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             WindowEngine.shared.perform(ref)
         }
+    }
+
+    @objc private func buyLicense() {
+        LicenseManager.shared.buy()
+        LicenseManager.shared.showPaywall()
     }
 
     @objc private func showPaywall() {

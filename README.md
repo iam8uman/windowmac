@@ -11,7 +11,7 @@ Hold Option, flick the mouse toward where a window should go, and let go.</p>
   <a href="#install"><b>Install</b></a> ·
   <a href="https://www.windowmac.app">Website</a> ·
   <a href="https://github.com/iam8uman/windowmac/releases/latest/download/Windowmac.zip">Download .zip</a><br>
-  macOS 13+ · Apple silicon &amp; Intel · Open source (MIT) · 7-day free trial, then $19.99 once
+  macOS 13+ · Apple silicon &amp; Intel · Open source (MIT) · 3-day free trial, then $19.99 once
 </p>
 
 <p align="center">
@@ -124,17 +124,17 @@ The product requirements, design decisions and roadmap are in [docs/PRD.md](docs
 
 ### Licensing (Dodo Payments)
 
-Windowmac has a 7-day free trial, then a one-time lifetime license sold through [Dodo Payments](https://dodopayments.com) (Merchant of Record, so tax is handled). Buyers get a license key by email and paste it into Windowmac. The app checks it with Dodo's public license endpoints (`/licenses/activate`, `/licenses/validate`, `/licenses/deactivate`), so **no API key ships in the app**.
+Windowmac has a 3-day free trial, then a one-time lifetime license sold through [Dodo Payments](https://dodopayments.com) (Merchant of Record, so tax is handled). Buyers get a license key by email and paste it into Windowmac. The app checks it with Dodo's public license endpoints (`/licenses/activate`, `/licenses/validate`, `/licenses/deactivate`), so **no API key ships in the app**.
 
 Set it up once in the Dodo dashboard:
 
 1. Create a one-time product ($19.99) and attach a **License Key** entitlement. Set the activation limit to the number of Macs per purchase (for example 3) and leave the expiry empty for lifetime.
 2. Copy the product's static payment link: `https://checkout.dodopayments.com/buy/pdt_…?quantity=1`.
-3. In `Resources/Info.plist`, set `DodoCheckoutURL` to that link, `DodoEnvironment` to `live_mode` and `DodoDisplayPrice` to the price.
+3. In `Resources/Info.plist`, set `DodoCheckoutURL` to that link and `DodoProductID` to the product ID (`pdt_…`), keep `DodoEnvironment` as `live_mode`, and set `DodoDisplayPrice`. Keys bought for any other product are refused, and the activation they used is freed.
 
 Release builds stay free while `DodoCheckoutURL` is empty. The app validates the key on launch and every few hours; if Dodo can't be reached it keeps working for 30 days since the last good check. A refunded or revoked key stops working at the next check. **Deactivate on This Mac** (Settings → License) frees an activation for another Mac.
 
-**Debug builds** default to test mode: `WINDOWMAC_DODO_CHECKOUT_URL="https://test.checkout.dodopayments.com/buy/pdt_…?quantity=1" swift run`, pay with a Dodo test card, then paste the emailed test key. `WINDOWMAC_TRIAL_EXPIRED=1 swift run` shows the "trial ended" screen immediately.
+**Debug builds** always use Dodo test mode and stay free unless asked: `WINDOWMAC_LICENSING=1 swift run` turns licensing on against the built-in test product (`pdt_0Ns4noth6a8TnQ0hmOlBm`). Buy with a Dodo test card, then paste the emailed test key. `WINDOWMAC_TRIAL_EXPIRED=1` shows the "trial ended" screen immediately. Setting the Mac's clock back doesn't restore the trial: Windowmac keeps the latest time it has seen in the Keychain.
 
 ### Project layout
 
