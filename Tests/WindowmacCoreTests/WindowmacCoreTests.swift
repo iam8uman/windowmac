@@ -209,9 +209,9 @@ final class TrialTests: XCTestCase {
     let day: TimeInterval = 86_400
 
     func testTrialCountsDown() {
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start, hasEntitlement: false), .trial(daysLeft: 7))
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 6.5, hasEntitlement: false), .trial(daysLeft: 1))
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 7, hasEntitlement: false), .expired)
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start, hasEntitlement: false), .trial(daysLeft: 3))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 2.5, hasEntitlement: false), .trial(daysLeft: 1))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start + day * 3, hasEntitlement: false), .expired)
         XCTAssertFalse(LicenseStatus.expired.canUseWindowmac)
     }
 
@@ -220,7 +220,7 @@ final class TrialTests: XCTestCase {
     }
 
     func testClockSetBackDoesNotExtend() {
-        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start - day * 30, hasEntitlement: false), .trial(daysLeft: 7))
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: start - day * 30, hasEntitlement: false), .trial(daysLeft: 3))
     }
 
     func testDisabledLicensingIsFree() {
@@ -252,7 +252,9 @@ final class DodoLicenseTests: XCTestCase {
 
     func testParseActivation() {
         let ok = Data(#"{"id":"lki_123","name":"Mac"}"#.utf8)
-        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: ok), .success("lki_123"))
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: ok), .success(DodoActivation(instanceID: "lki_123", productID: nil)))
+        let withProduct = Data(#"{"id":"lki_9","product":{"product_id":"pdt_A","name":"App"}}"#.utf8)
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: withProduct), .success(DodoActivation(instanceID: "lki_9", productID: "pdt_A")))
         XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: Data("{}".utf8)), .failure(.unexpectedResponse))
         XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 403, data: Data()), .failure(.inactive))
         XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 404, data: Data()), .failure(.notFound))
@@ -458,5 +460,49 @@ final class StripSettingsTests: XCTestCase {
         for url in CommandParser.allCommands() {
             XCTAssertNotNil(CommandParser.parse(URL(string: url)!), url)
         }
+    }
+}
+
+final class LicenseHardeningTests: XCTestCase {
+    func testTrialIsThreeDays() {
+        XCTAssertEqual(TrialPolicy.length, 3 * 86_400)
+    }
+
+    func testProductMatching() {
+        let a = DodoActivation(instanceID: "i", productID: "pdt_A")
+        XCTAssertTrue(a.matches(expectedProductID: "pdt_A"))
+        XCTAssertFalse(a.matches(expectedProductID: "pdt_B"))
+        XCTAssertTrue(a.matches(expectedProductID: nil))
+        XCTAssertTrue(a.matches(expectedProductID: ""))
+        // A key not tied to any product is refused once a product is expected.
+        XCTAssertFalse(DodoActivation(instanceID: "i", productID: nil).matches(expectedProductID: "pdt_A"))
+    }
+
+    func testWrongProductHasItsOwnMessage() {
+        XCTAssertNotEqual(DodoLicenseError.wrongProduct.message, DodoLicenseError.notFound.message)
+        XCTAssertNotEqual(DodoLicenseError.wrongProduct.message, DodoLicenseError.activationLimitReached.message)
+    }
+
+    func testStoredLicenseWithoutProductStillDecodes() throws {
+        let old = Data(#"{"key":"K","instanceID":"i","lastValidatedAt":1800000000}"#.utf8)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let license = try decoder.decode(StoredLicense.self, from: old)
+        XCTAssertNil(license.productID)
+    }
+
+    func testClockRollbackGivesNothingBack() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        let latestSeen = start + day * 4          // the app saw day 4: trial over
+        let rolledBack = start + day * 1          // user sets the clock back to day 1
+        let now = ClockGuard.effectiveNow(now: rolledBack, latestSeen: latestSeen)
+        XCTAssertEqual(now, latestSeen)
+        XCTAssertEqual(TrialPolicy.status(trialStart: start, now: now, hasEntitlement: false), .expired)
+        // Offline grace can't be stretched either.
+        XCTAssertFalse(LicenseGrace.stillValid(lastValidatedAt: start, now: ClockGuard.effectiveNow(now: start + day, latestSeen: start + day * 31)))
+        // Time moving forward is used as is.
+        XCTAssertEqual(ClockGuard.effectiveNow(now: start + day * 5, latestSeen: latestSeen), start + day * 5)
+        XCTAssertEqual(ClockGuard.effectiveNow(now: rolledBack, latestSeen: nil), rolledBack)
     }
 }

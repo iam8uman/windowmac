@@ -28,6 +28,7 @@ struct PaywallView: View {
                      : "Keep flicking windows into place. Pay once, use it forever.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if manager.status != .licensed {
@@ -37,6 +38,7 @@ struct PaywallView: View {
                     Label("Supports an independent open-source app", systemImage: "checkmark.circle.fill")
                 }
                 .symbolRenderingMode(.multicolor)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8)
 
@@ -59,6 +61,7 @@ struct PaywallView: View {
                     Text("Already bought it? Paste the license key from your receipt email.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         TextField("License key", text: $key)
                             .textFieldStyle(.roundedBorder)
@@ -103,6 +106,8 @@ final class PaywallController {
     func show() {
         if window == nil {
             let host = NSHostingController(rootView: PaywallView(manager: manager) { [weak self] in self?.close() })
+            // Grow with the content (messages, larger text sizes) instead of clipping it.
+            host.sizingOptions = [.preferredContentSize]
             let w = NSWindow(contentViewController: host)
             w.title = "Windowmac"
             w.styleMask = [.titled, .closable]
