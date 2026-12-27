@@ -149,7 +149,7 @@
     .then((rel) => {
       if (!rel || !rel.tag_name) return;
       document.querySelectorAll("[data-version]").forEach((el) => {
-        el.textContent = `Version ${rel.tag_name.replace(/^v/, "")} · 7-day free trial, then $19.99 once`;
+        el.textContent = `Version ${rel.tag_name.replace(/^v/, "")} · 3-day free trial, then $19.99 once`;
       });
     })
     .catch(() => {});
