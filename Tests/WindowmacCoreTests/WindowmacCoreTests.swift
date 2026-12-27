@@ -464,6 +464,20 @@ final class StripSettingsTests: XCTestCase {
 }
 
 final class LicenseHardeningTests: XCTestCase {
+
+    /// The exact reply Dodo's test API gave to POST /licenses/activate on 27 Dec 2026 (a Windowmac test key).
+    func testParsesRealDodoActivationReply() throws {
+        let real = Data(#"{"id":"lki_0Nv0BZpTnQAwU8kGa2C4Z","business_id":"bus_0Ns4gpXpx19CR6ynIAuPp","name":"Claude test Mac","license_key_id":"lic_0Nv09fK3BtKLfIu0gSLcQ","created_at":"2026-12-27T15:30:40.500775Z","product":{"product_id":"pdt_0Ns4noth6a8TnQ0hmOlBm","name":"Windowmac Lifetime License"},"customer":{"customer_id":"cus_0Nv09WxDFNbtGpk6FYThA","name":"Test Buyer","email":"test-buyer@example.com","phone_number":null,"metadata":{}}}"#.utf8)
+        let activation = try DodoLicenseAPI.parseActivation(status: 201, data: real).get()
+        XCTAssertEqual(activation.instanceID, "lki_0Nv0BZpTnQAwU8kGa2C4Z")
+        XCTAssertEqual(activation.productID, "pdt_0Ns4noth6a8TnQ0hmOlBm")
+        XCTAssertEqual(activation.customerEmail, "test-buyer@example.com")
+        XCTAssertTrue(activation.matches(expectedProductID: "pdt_0Ns4noth6a8TnQ0hmOlBm"))
+        XCTAssertFalse(activation.matches(expectedProductID: "pdt_0NuzzqGTUj9Fxgm3ezUTf"))
+        // And Dodo's real limit error: {"code":"LICENSE_KEY_LIMIT_REACHED",...} with status 422.
+        let limit = Data(#"{"code":"LICENSE_KEY_LIMIT_REACHED","message":"License key activation limit reached"}"#.utf8)
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 422, data: limit), .failure(.activationLimitReached))
+    }
     func testTrialIsThreeDays() {
         XCTAssertEqual(TrialPolicy.length, 3 * 86_400)
     }
