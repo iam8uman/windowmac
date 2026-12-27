@@ -17,7 +17,7 @@ enum DodoConfig {
 
     private static func setting(_ plistKey: String, env: String) -> String? {
         #if DEBUG
-        if let value = ProcessInfo.processInfo.environment[env], !value.isEmpty { return value }
+        if let value = DebugEnv.values[env], !value.isEmpty { return value }
         #endif
         guard let value = Bundle.main.object(forInfoDictionaryKey: plistKey) as? String,
               !value.isEmpty, !value.hasPrefix("$(") else { return nil }
@@ -32,8 +32,8 @@ enum DodoConfig {
         #if DEBUG
         // Debug builds stay free unless asked: WINDOWMAC_LICENSING=1 uses the built-in test product,
         // WINDOWMAC_DODO_CHECKOUT_URL points at any other link.
-        if let url = ProcessInfo.processInfo.environment["WINDOWMAC_DODO_CHECKOUT_URL"].flatMap(URL.init(string:)) { return url }
-        return ProcessInfo.processInfo.environment["WINDOWMAC_LICENSING"] == "1" ? testCheckoutURL : nil
+        if let url = DebugEnv.values["WINDOWMAC_DODO_CHECKOUT_URL"].flatMap(URL.init(string:)) { return url }
+        return DebugEnv.values["WINDOWMAC_LICENSING"] == "1" ? testCheckoutURL : nil
         #else
         return setting("DodoCheckoutURL", env: "WINDOWMAC_DODO_CHECKOUT_URL").flatMap(URL.init(string:))
         #endif
@@ -42,7 +42,7 @@ enum DodoConfig {
     /// Keys for any other Dodo product are refused. Empty means no product check.
     static var productID: String? {
         #if DEBUG
-        return ProcessInfo.processInfo.environment["WINDOWMAC_DODO_PRODUCT_ID"] ?? testProductID
+        return DebugEnv.values["WINDOWMAC_DODO_PRODUCT_ID"] ?? testProductID
         #else
         return setting("DodoProductID", env: "WINDOWMAC_DODO_PRODUCT_ID")
         #endif
@@ -51,7 +51,7 @@ enum DodoConfig {
     static var environment: DodoEnvironment {
         #if DEBUG
         // Always test mode unless WINDOWMAC_DODO_ENVIRONMENT says otherwise; Info.plist doesn't count here.
-        return DodoEnvironment(setting: ProcessInfo.processInfo.environment["WINDOWMAC_DODO_ENVIRONMENT"]) ?? .test
+        return DodoEnvironment(setting: DebugEnv.values["WINDOWMAC_DODO_ENVIRONMENT"]) ?? .test
         #else
         return DodoEnvironment(setting: setting("DodoEnvironment", env: "WINDOWMAC_DODO_ENVIRONMENT")) ?? .live
         #endif
@@ -341,7 +341,7 @@ enum TrialClock {
     static func startDate() -> Date {
         #if DEBUG
         // WINDOWMAC_TRIAL_EXPIRED=1 swift run  → see the "trial ended" paywall right away.
-        if ProcessInfo.processInfo.environment["WINDOWMAC_TRIAL_EXPIRED"] == "1" {
+        if DebugEnv.values["WINDOWMAC_TRIAL_EXPIRED"] == "1" {
             return Date().addingTimeInterval(-TrialPolicy.length - 60)
         }
         #endif
@@ -438,7 +438,7 @@ enum KeychainNamespace {
     /// and clock rollback without changing the Mac's date.
     static func now() -> Date {
         #if DEBUG
-        if let days = ProcessInfo.processInfo.environment["WINDOWMAC_CLOCK_OFFSET_DAYS"].flatMap(Double.init) {
+        if let days = DebugEnv.values["WINDOWMAC_CLOCK_OFFSET_DAYS"].flatMap(Double.init) {
             return Date().addingTimeInterval(days * 86_400)
         }
         #endif
@@ -447,9 +447,31 @@ enum KeychainNamespace {
 
     static let suffix: String = {
         #if DEBUG
-        return ProcessInfo.processInfo.environment["WINDOWMAC_KEYCHAIN_SUFFIX"] ?? ""
+        return DebugEnv.values["WINDOWMAC_KEYCHAIN_SUFFIX"] ?? ""
         #else
         return ""
         #endif
+    }()
+}
+
+/// Debug-only settings: the process environment, plus `license-test.env` (KEY=value lines) next to
+/// the .app, so a test build opened from Finder can be pointed at a scenario without a terminal.
+/// Release builds never read the file.
+enum DebugEnv {
+    static let values: [String: String] = {
+        var merged: [String: String] = [:]
+        #if DEBUG
+        let file = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("license-test.env")
+        if let text = try? String(contentsOf: file, encoding: .utf8) {
+            for line in text.split(whereSeparator: \.isNewline) {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.hasPrefix("#"), let eq = trimmed.firstIndex(of: "=") else { continue }
+                merged[String(trimmed[..<eq])] = String(trimmed[trimmed.index(after: eq)...])
+            }
+        }
+        #endif
+        // The real environment wins over the file.
+        merged.merge(ProcessInfo.processInfo.environment) { _, env in env }
+        return merged
     }()
 }

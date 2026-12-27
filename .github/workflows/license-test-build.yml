@@ -1,0 +1,19 @@
+# Temporary: debug builds of the licensing branch for hands-on testing. Removed before merge.
+name: License test build
+on:
+  push:
+    branches: [lic-v2]
+jobs:
+  debug-app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build debug Windowmac.app (arm64)
+        run: CONFIG=debug ARCH=arm64 ./scripts/build-app.sh
+      - name: Zip
+        run: cd build && ditto -c -k --keepParent Windowmac.app Windowmac-debug.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windowmac-debug
+          path: build/Windowmac-debug.zip
+          retention-days: 3

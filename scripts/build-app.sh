@@ -15,11 +15,13 @@ ROOT="$(pwd)"
 VERSION="${VERSION:-$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$ROOT/Resources/Info.plist")}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 APP="$ROOT/build/Windowmac.app"
-ARCHS=(--arch arm64 --arch x86_64)
+# CONFIG=debug ARCH=arm64 builds a quick debug copy for local testing; the default is a universal release.
+CONFIG="${CONFIG:-release}"
+if [ -n "${ARCH:-}" ]; then ARCHS=(--arch "$ARCH"); else ARCHS=(--arch arm64 --arch x86_64); fi
 
 echo "▸ Building Windowmac $VERSION (universal)"
-swift build -c release "${ARCHS[@]}"
-BIN_DIR="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
+swift build -c "$CONFIG" "${ARCHS[@]}"
+BIN_DIR="$(swift build -c "$CONFIG" "${ARCHS[@]}" --show-bin-path)"
 
 echo "▸ Assembling Windowmac.app"
 rm -rf "$APP"
