@@ -21,6 +21,12 @@ public enum LicenseStatus: Equatable, Sendable {
 public enum TrialPolicy {
     public static let length: TimeInterval = 3 * 24 * 60 * 60
 
+    /// How much of the trial is left, from 1 (just started) to 0 (over), for the menu's progress bar.
+    public static func fractionLeft(trialStart: Date, now: Date) -> Double {
+        let elapsed = max(0, now.timeIntervalSince(trialStart))
+        return min(1, max(0, (length - elapsed) / length))
+    }
+
     public static func status(trialStart: Date, now: Date, hasEntitlement: Bool, licensingEnabled: Bool = true) -> LicenseStatus {
         guard licensingEnabled else { return .free }
         if hasEntitlement { return .licensed }

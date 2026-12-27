@@ -43,12 +43,15 @@ public struct StoredLicense: Codable, Equatable, Sendable {
     public var lastValidatedAt: Date
     /// The Dodo product the key was activated for (missing in licenses saved before this was checked).
     public var productID: String?
+    /// The buyer's email from the activation reply, shown as "Licensed to …".
+    public var licensedTo: String?
 
-    public init(key: String, instanceID: String, lastValidatedAt: Date, productID: String? = nil) {
+    public init(key: String, instanceID: String, lastValidatedAt: Date, productID: String? = nil, licensedTo: String? = nil) {
         self.key = key
         self.instanceID = instanceID
         self.lastValidatedAt = lastValidatedAt
         self.productID = productID
+        self.licensedTo = licensedTo
     }
 
     /// "••••-WXYZ": enough to recognise the key without showing it.
@@ -90,10 +93,12 @@ public enum DodoLicenseError: Error, Equatable, Sendable {
 public struct DodoActivation: Equatable, Sendable {
     public let instanceID: String
     public let productID: String?
+    public let customerEmail: String?
 
-    public init(instanceID: String, productID: String?) {
+    public init(instanceID: String, productID: String?, customerEmail: String? = nil) {
         self.instanceID = instanceID
         self.productID = productID
+        self.customerEmail = customerEmail
     }
 
     /// True when the key belongs to `expected`. With no expected product configured, any key is accepted.
@@ -130,7 +135,8 @@ public enum DodoLicenseAPI {
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let id = json["id"] as? String, !id.isEmpty else { return .failure(.unexpectedResponse) }
             let product = (json["product"] as? [String: Any])?["product_id"] as? String
-            return .success(DodoActivation(instanceID: id, productID: product))
+            let email = (json["customer"] as? [String: Any])?["email"] as? String
+            return .success(DodoActivation(instanceID: id, productID: product, customerEmail: email))
         case 403: return .failure(.inactive)
         case 404: return .failure(.notFound)
         case 422: return .failure(.activationLimitReached)

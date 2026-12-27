@@ -159,6 +159,9 @@ final class LicenseManager: ObservableObject {
 
     // MARK: State
 
+    /// How much of the free trial is left (1 → 0), for the menu's progress bar.
+    var trialFractionLeft: Double { TrialPolicy.fractionLeft(trialStart: TrialClock.startDate(), now: now()) }
+
     /// The later of the system clock and the latest time seen, so setting the clock back gains nothing.
     private func now() -> Date { ClockStore.effectiveNow() }
 
@@ -263,7 +266,7 @@ final class LicenseManager: ObservableObject {
                     return
                 }
                 self.save(StoredLicense(key: key, instanceID: activation.instanceID, lastValidatedAt: self.now(),
-                                        productID: activation.productID))
+                                        productID: activation.productID, licensedTo: activation.customerEmail))
                 self.message = "License activated. Thank you for buying Windowmac!"
             } catch let error as DodoLicenseError {
                 self.message = error.message

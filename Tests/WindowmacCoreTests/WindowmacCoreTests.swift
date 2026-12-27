@@ -468,6 +468,20 @@ final class LicenseHardeningTests: XCTestCase {
         XCTAssertEqual(TrialPolicy.length, 3 * 86_400)
     }
 
+    func testActivationCarriesCustomerEmail() {
+        let reply = Data(#"{"id":"lki_1","product":{"product_id":"pdt_A"},"customer":{"customer_id":"c","name":"Ada","email":"ada@example.com"}}"#.utf8)
+        XCTAssertEqual(DodoLicenseAPI.parseActivation(status: 201, data: reply),
+                       .success(DodoActivation(instanceID: "lki_1", productID: "pdt_A", customerEmail: "ada@example.com")))
+    }
+
+    func testTrialFractionLeft() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(TrialPolicy.fractionLeft(trialStart: start, now: start), 1)
+        XCTAssertEqual(TrialPolicy.fractionLeft(trialStart: start, now: start + 1.5 * 86_400), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(TrialPolicy.fractionLeft(trialStart: start, now: start + 9 * 86_400), 0)
+        XCTAssertEqual(TrialPolicy.fractionLeft(trialStart: start, now: start - 86_400), 1)
+    }
+
     func testProductMatching() {
         let a = DodoActivation(instanceID: "i", productID: "pdt_A")
         XCTAssertTrue(a.matches(expectedProductID: "pdt_A"))
