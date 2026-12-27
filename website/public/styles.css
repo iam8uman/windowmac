@@ -946,8 +946,27 @@ main > section:not(.hero) {
 }
 .price-cta { width: 100%; justify-content: center; }
 .price-fine { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+/* Quotes from real people, beside the price (filled from testimonials.js, hidden when empty) */
+.pricing.has-quotes { grid-template-areas: "head card" "quotes card"; align-items: start; row-gap: 36px; }
+.pricing.has-quotes .pricing-head { grid-area: head; }
+.pricing.has-quotes .price-card { grid-area: card; position: sticky; top: 110px; }
+.quotes { grid-area: quotes; }
+.quote-grid { columns: 2 260px; column-gap: 16px; }
+.quote {
+  break-inside: avoid; margin: 0 0 16px; padding: 20px 20px 16px; border-radius: 18px;
+  background: rgba(255, 255, 255, .72); border: 1px solid var(--line);
+}
+.quote-text { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.55; }
+.quote-text::before { content: "\201C"; display: block; font: 400 44px/0.6 var(--serif); color: var(--orange); margin: 10px 0 8px; }
+.quote-by { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.quote-who { display: grid; gap: 2px; min-width: 0; }
+.quote-who b { color: var(--ink); font-weight: 500; }
+.quote-who span { color: var(--muted); overflow-wrap: anywhere; }
+.quote-src { justify-self: start; color: var(--plum); text-decoration: none; white-space: nowrap; }
+.quote-src:hover { text-decoration: underline; }
 @media (max-width: 860px) {
-  .pricing { grid-template-columns: 1fr; }
+  .pricing, .pricing.has-quotes { grid-template-columns: 1fr; grid-template-areas: "head" "card" "quotes"; }
+  .pricing.has-quotes .price-card { position: static; }
   .price-card { padding: 28px 22px 24px; }
 }
 
