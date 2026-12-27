@@ -916,6 +916,41 @@ main > section:not(.hero) {
 .why-warning b { color: var(--ink); }
 
 /* ---------- FAQ ---------- */
+/* Pricing */
+.pricing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 72px; align-items: center; }
+.pricing-head h2 { margin-bottom: 18px; }
+.pricing-head p:not(.kicker) { color: var(--ink-soft); margin: 0; max-width: 40ch; font-size: 18px; }
+.price-card {
+  position: relative; padding: 34px 34px 28px; border-radius: var(--card);
+  background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.price-card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+  background: linear-gradient(90deg, var(--orange), var(--violet));
+}
+.price-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.price-name { font: 700 19px/1.2 var(--display); letter-spacing: -0.01em; }
+.price-badge {
+  font-size: 12.5px; font-weight: 500; color: var(--orange-deep);
+  background: rgba(10, 132, 255, .1); padding: 5px 11px; border-radius: 999px;
+}
+.price-amount { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 22px; }
+.price-amount b { font: 700 clamp(54px, 6vw, 72px)/1 var(--display); letter-spacing: -0.05em; color: var(--ink); }
+.price-amount span { color: var(--muted); font-size: 16px; }
+.price-list { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 11px; }
+.price-list li { position: relative; padding-left: 30px; color: var(--ink-soft); font-size: 16.5px; }
+.price-list li::before {
+  content: ""; position: absolute; left: 0; top: .18em; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.price-cta { width: 100%; justify-content: center; }
+.price-fine { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+@media (max-width: 860px) {
+  .pricing { grid-template-columns: 1fr; }
+  .price-card { padding: 28px 22px 24px; }
+}
+
 .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px 72px; align-items: start; }
 .faq-side { position: sticky; top: 120px; }
 .faq-side h2 { margin-bottom: 18px; }
