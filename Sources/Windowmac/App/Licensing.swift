@@ -296,7 +296,7 @@ final class LicenseManager: ObservableObject {
 
 /// The activated license, kept in the Keychain.
 enum LicenseStore {
-    private static let service = "com.iam8uman.windowmac.license"
+    private static let service = "com.iam8uman.windowmac.license" + KeychainNamespace.suffix
     private static let account = "dodo"
 
     private static var match: [String: Any] {
@@ -335,7 +335,7 @@ enum LicenseStore {
 /// When the free trial started. Kept in the Keychain so reinstalling Windowmac doesn't restart it.
 enum TrialClock {
     // Keeps the original Swoop name on purpose, so the rename doesn't hand out a fresh trial.
-    private static let service = "com.iam8uman.swoop.trial"
+    private static let service = "com.iam8uman.swoop.trial" + KeychainNamespace.suffix
     private static let account = "trialStart"
 
     static func startDate() -> Date {
@@ -366,13 +366,13 @@ enum TrialClock {
             return Date(timeIntervalSince1970: seconds)
         }
         // Fallback if the Keychain isn't available.
-        let fallback = UserDefaults.standard.double(forKey: "WindowmacTrialStart")
+        let fallback = UserDefaults.standard.double(forKey: "WindowmacTrialStart" + KeychainNamespace.suffix)
         return fallback > 0 ? Date(timeIntervalSince1970: fallback) : nil
     }
 
     private static func write(_ date: Date) {
         let text = String(date.timeIntervalSince1970)
-        UserDefaults.standard.set(date.timeIntervalSince1970, forKey: "WindowmacTrialStart")
+        UserDefaults.standard.set(date.timeIntervalSince1970, forKey: "WindowmacTrialStart" + KeychainNamespace.suffix)
         let match: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -388,7 +388,7 @@ enum TrialClock {
 /// The latest time Windowmac has seen, kept in the Keychain next to the trial start, so setting the
 /// Mac's clock back can't give the trial or the offline grace period back.
 enum ClockStore {
-    private static let service = "com.iam8uman.windowmac.clock"
+    private static let service = "com.iam8uman.windowmac.clock" + KeychainNamespace.suffix
     private static let account = "latestSeen"
     private static var cached: Date?
 
@@ -399,7 +399,7 @@ enum ClockStore {
     }
 
     /// `max(now, latest seen)`, recording `now` when the clock has moved on.
-    static func effectiveNow(now: Date = Date()) -> Date {
+    static func effectiveNow(now: Date = KeychainNamespace.now()) -> Date {
         let latest = cached ?? read()
         let effective = ClockGuard.effectiveNow(now: now, latestSeen: latest)
         // Write only when time has moved on by a minute, to keep Keychain traffic low.
@@ -428,4 +428,28 @@ enum ClockStore {
         attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         SecItemAdd(attributes as CFDictionary, nil)
     }
+}
+
+/// Debug builds can keep their Keychain items (and the trial fallback in UserDefaults) apart from
+/// the installed app's, so testing never touches a real trial or license:
+/// `WINDOWMAC_KEYCHAIN_SUFFIX=.test`. Always empty in release builds.
+enum KeychainNamespace {
+    /// The system clock, shifted in debug builds by `WINDOWMAC_CLOCK_OFFSET_DAYS` to test trial expiry
+    /// and clock rollback without changing the Mac's date.
+    static func now() -> Date {
+        #if DEBUG
+        if let days = ProcessInfo.processInfo.environment["WINDOWMAC_CLOCK_OFFSET_DAYS"].flatMap(Double.init) {
+            return Date().addingTimeInterval(days * 86_400)
+        }
+        #endif
+        return Date()
+    }
+
+    static let suffix: String = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["WINDOWMAC_KEYCHAIN_SUFFIX"] ?? ""
+        #else
+        return ""
+        #endif
+    }()
 }
